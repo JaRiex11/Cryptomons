@@ -1,0 +1,62 @@
+
+name: CI
+
+# Минимально необходимые разрешения
+permissions: {}
+
+# Когда запускать CI
+on:
+  push:
+    branches:
+      - "**"
+
+  pull_request:
+    branches:
+      - "**"
+
+  workflow_dispatch:
+
+# Управление запусками. Не тратим ресурсы на устаревшие запуски
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Foundry checks
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    defaults:
+      run:
+        working-directory: contracts
+
+    steps:
+      # Получаем исходный код вместе с submodules
+      - name: Checkout repository
+        uses:  actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # Устанавливаем Foundry
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      # Проверяем установленную версию
+      - name: Show Forge version
+        run: forge --version
+
+      # Проверяем форматирование
+      - name: Check formatting
+        run: forge fmt --check
+
+      # Компилируем контракты
+      - name: Build contracts
+        run: forge build --sizes
+
+      # Запускаем тесты
+      - name: Run tests
+        run: forge test -vvv
