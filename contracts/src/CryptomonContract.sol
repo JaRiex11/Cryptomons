@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.13;
+import {GameRules} from "./GameRules.sol";
+
+contract CryptomonContract {
+    uint256 constant EVOLUTION_TIME = 3 days;
+
+    struct Ability {
+        string name;
+        uint256 baseDamage;
+        uint256 baseDamageStep;
+        uint256 energyCost;
+        uint256 energyCostStep;
+    }
+
+    struct Species {
+        string name;
+        GameRules.Element element;
+        uint256 baseHealth;
+        uint256 baseEnergy;
+        uint256 baseHealthStep;
+        uint256 baseEnergyStep;
+        Ability[3] abilityKit;
+    }
+
+    struct Cryptomon {
+        uint8 speciesId;
+        address owner;
+        uint256 exp;
+        uint8 evolutionStage;
+        uint256 evolutionEndsAt;
+        bool isDead;
+    }
+
+    uint8 public nextSpeciesId;
+    uint256 nextCryptomonId;
+    mapping(uint8 => Species) species;
+    mapping(uint256 => Cryptomon) cryptomons;
+
+    address public admin;
+
+    constructor() {
+        admin = msg.sender;
+    }
+
+    function addSpecies(
+        string memory aName,
+        GameRules.Element aElement,
+        uint256 aBaseHealth,
+        uint256 aBaseEnergy,
+        uint256 aBaseHealthStep,
+        uint256 aBaseEnergyStep,
+        Ability[3] memory aAbilityKit
+    ) external {
+        require(msg.sender == admin, "Not admin");
+        nextSpeciesId += 1;
+        Species storage s = species[nextSpeciesId];
+        s.name = aName;
+        s.element = aElement;
+        s.baseHealth = aBaseHealth;
+        s.baseEnergy = aBaseEnergy;
+        s.baseHealthStep = aBaseHealthStep;
+        s.baseEnergyStep = aBaseEnergyStep;
+        s.abilityKit[0] = aAbilityKit[0];
+        s.abilityKit[1] = aAbilityKit[1];
+        s.abilityKit[2] = aAbilityKit[2];
+    }
+
+    function getSpecies(uint8 id) external view returns (Species memory) {
+        return species[id];
+    }
+}
+
