@@ -45,4 +45,33 @@ library GameRules {
         }
     }
 
+    function cryptomonBattleOrder(uint256[3] memory levels1, uint256[3] memory levels2) internal pure returns (uint256[6] memory){
+        uint256[6] memory order;
+        uint256 i = 0;
+        uint256 j = 0;
+
+        if(levels1[0] == levels1[2] && levels2[0] == levels2[2] && levels1[0] == levels2[0]){
+            order[0] = 0;
+            order[1] = 3;
+            order[2] = 1;
+            order[3] = 4;
+            order[4] = 2;
+            order[5] = 5;
+            return order;
+        }
+        bool isFirst = isPlayerOneFirst(levels1, levels2);
+        for(uint256 c = 0; c < 6; c++){
+            if(j == 3 || i < 3 && ( levels1[i] < levels2[j] || (levels1[i] == levels2[j] && isFirst))){
+                order[c] = i;
+                i++;
+            }
+            else{
+                order[c] = j+3;
+                j++;
+            }
+        }
+
+        return order;
+    }
+
 }
