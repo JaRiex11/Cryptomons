@@ -54,4 +54,34 @@ contract GameRulesTest is Test {
         uint256[3] memory team2 = [uint256(1), 2, 1];
         assertFalse(GameRules.isPlayerOneFirst(team1, team2));
     }
+
+    function test_commonCase() public pure {
+        uint256[3] memory team1 = [uint256(2), 4, 5];
+        uint256[3] memory team2 = [uint256(3), 4, 4];
+        uint256[6] memory result = GameRules.cryptomonBattleOrder(team1, team2);
+        uint256[6] memory expected = [uint256(0), 3, 1, 4, 5, 2];
+        for (uint256 i = 0; i < 6; i++) {
+            assertEq(result[i], expected[i]);
+        }
+    }
+
+    function test_allEqual() public pure {
+        uint256[3] memory team1 = [uint256(1), 1, 1];
+        uint256[3] memory team2 = [uint256(1), 1, 1];
+        uint256[6] memory result = GameRules.cryptomonBattleOrder(team1, team2);
+        uint256[6] memory expected = [uint256(0), 3, 1, 4, 2, 5];
+        for (uint256 i = 0; i < 6; i++) {
+            assertEq(result[i], expected[i]);
+        }
+    }
+
+    function test_onesAndTwos() public pure {
+        uint256[3] memory team1 = [uint256(1), 1, 1];
+        uint256[3] memory team2 = [uint256(2), 2, 2];
+        uint256[6] memory result = GameRules.cryptomonBattleOrder(team1, team2);
+        uint256[6] memory expected = [uint256(0), 1, 2, 3, 4, 5];
+        for (uint256 i = 0; i < 6; i++) {
+            assertEq(result[i], expected[i]);
+        }
+    }
 }
