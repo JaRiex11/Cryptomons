@@ -9,21 +9,43 @@ contract GameRulesTest is Test{
     function test_FireVsEarth() pure public{
         assertEq(GameRules.calculateDamage(35, GameRules.Element.Fire, GameRules.Element.Earth), 35);
     }
-
     function test_FireVsAir() pure public{
         assertEq(GameRules.calculateDamage(35, GameRules.Element.Fire, GameRules.Element.Air), 42);
     }
-
     function test_FireVsFire() pure public{
         assertEq(GameRules.calculateDamage(35, GameRules.Element.Fire, GameRules.Element.Fire), 28);
     }
-
     function test_NoneVsFire() pure public{
         assertEq(GameRules.calculateDamage(35, GameRules.Element.None, GameRules.Element.Fire), 35);
     }
-
     function test_WaterVsFire() pure public{
         assertEq(GameRules.calculateDamage(35, GameRules.Element.Water, GameRules.Element.Fire), 42);
+    }
+
+    function test_firstLevelSmaller() pure public{
+        uint256[3] memory team1 = [uint256(1), 1, 1];
+        uint256[3] memory team2 = [uint256(2), 2, 2];
+        assertTrue(GameRules.isPlayerOneFirst(team1, team2));
+    }
+    function test_secondLevelSmaller() pure public{
+        uint256[3] memory team1 = [uint256(2), 2, 2];
+        uint256[3] memory team2 = [uint256(1), 1, 1];
+        assertFalse(GameRules.isPlayerOneFirst(team1, team2));
+    }
+    function test_firstMemberSmaller() pure public{
+        uint256[3] memory team1 = [uint256(1), 2, 1];
+        uint256[3] memory team2 = [uint256(2), 1, 1];
+        assertTrue(GameRules.isPlayerOneFirst(team1, team2));
+    }
+    function test_firstMemberEqual() pure public{
+        uint256[3] memory team1 = [uint256(1), 1, 1];
+        uint256[3] memory team2 = [uint256(1), 1, 1];
+        assertTrue(GameRules.isPlayerOneFirst(team1, team2));
+    }
+    function test_secondMemberSmaller() pure public{
+        uint256[3] memory team1 = [uint256(2), 1, 1];
+        uint256[3] memory team2 = [uint256(1), 2, 1];
+        assertFalse(GameRules.isPlayerOneFirst(team1, team2));
     }
 
 }
