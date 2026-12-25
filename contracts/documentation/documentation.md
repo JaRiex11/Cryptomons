@@ -54,7 +54,7 @@ function test_onesAndTwos() public pure
 
 ---
 
-# CryptomonContract.sol - файл со структурами относящимися к Криптомонам которыми владеет игрок
+# CryptomonContract.sol - файл со структурами и функциями относящимися к Криптомонам владеет игрок
 
 структуры и их поля:
 
@@ -86,21 +86,36 @@ uint8 public nextSpeciesId`отслеживание идентификатора
 uint256 nextCryptomonId `отслеживание идентификатора следующего Криптомона`
 
 mapping (uint8 => Species) species
-`каталог видов Криптомонов`
+`каталог видов Криптомонов, номер вида => вид`
 
 mapping (uint256 => Cryptomon) cryptomons
-`каталог Криптомонов`
+`каталог Криптомонов, номер Криптомона => Криптомон`
+
+mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
+`каталог номеров Криптомонов игрока, адрес игрока => номер вида => номер Криптомона`
+
+uint256 constant DUPLICATE_EXP = 50;
+`сколько опыта получает монстр игрока, если игрок вытянул монстра этого типа повторно`
 
 ---	
 function addSpecies(string memory aName, GameRules.Element aElement, uint256 aBaseHealth, uint256 aBaseEnergy, uint256 aBaseHealthStep, uint256 aBaseEnergyStep, Ability[3] memory aAbilityKit) external
 `ф-я добавления нового вида Криптомонов в каталог, может быть вызвана извне - проверка на админа, принимает значения полей структуры Species`
 
 function getSpecies(uint8 id) external view returns(Species memory)
-`ф-я получения вида Криптомона из каталога, принимает идентификатор, возвращает Криптомона с этим идентификатором из каталога. ! функция может быть использована только для просмотра данных`
+`ф-я получения вида Криптомона из каталога, принимает идентификатор, возвращает вид Криптомона с этим идентификатором из каталога. ! функция может быть использована только для просмотра данных`
+
+function getCryptomon(uint256 id) external view returns (Cryptomon memory)
+`ф-я получения Криптомона из каталога, принимает идентификатор, возвращает Криптомона с этим идентификатором из каталога. ! функция может быть использована только для просмотра данных`
+
+function pullCryptomon(uint8 speciesId) external
+`ф-я обработки выкрученного Криптомона. если он не является повторкой - добавляет в общий списко и присваивает игроку, иначе - начисляет опыт монстру игрока такого же вида.есть проверка на существование "выкрученного" вида. ф-я может быть вызвана извне любым`
 
 ## тесты
 function makeKit() internal pure returns(CryptomonContract.Ability[3] memory)
 `вспомогательная ф-я. создает набор из 3 способностей`
+
+function makeSpecies(string memory aName) internal
+`вспомогательная ф-я. создает вид Криптомона с заданным именем`
 
 function test_adminCompare() public
 `этот контракт вызван админом`
@@ -113,4 +128,16 @@ function test_strangerCantAddSpecies() public
 
 function test_getSpecies() public
 `корректное получение всех полей Криптомона из каталога`
+
+function test_nonExistingSpecies() public
+`невозмодно выкрутить несуществующий вид Криптомона`
+
+function test_newSpeciesObtained() public
+`проверка корректности данных при получении игроком нового Криптомона`
+
+function test_duplicateSpeciesObtained() public
+`проверка корректности данных при повторном получении игроком Криптомона`
+
+function test_twoPlayersPulling() public
+`проверка корректности данных при получении Криптомонов двумя игроками (игрок1 получил одного и того же Криптомона трижны, игрок2 получил 2 разных, причем одного как у игрока1), смотрим на опыт Криптомонов`
 

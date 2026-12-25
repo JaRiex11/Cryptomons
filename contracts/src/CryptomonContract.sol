@@ -33,9 +33,7 @@ contract CryptomonContract {
     }
 
     uint8 public nextSpeciesId;
-    uint256 nextCryptomonId;
     mapping(uint8 => Species) species;
-    mapping(uint256 => Cryptomon) cryptomons;
 
     address public admin;
 
@@ -69,5 +67,26 @@ contract CryptomonContract {
     function getSpecies(uint8 id) external view returns (Species memory) {
         return species[id];
     }
-}
 
+    function getCryptomon(uint256 id) external view returns (Cryptomon memory) {
+        return cryptomons[id];
+    }
+
+    mapping(uint256 => Cryptomon) cryptomons;
+    uint256 nextCryptomonId;
+    mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
+    uint256 constant DUPLICATE_EXP = 50;
+
+    function pullCryptomon(uint8 speciesId) external {
+        require(speciesId != 0 && speciesId <= nextSpeciesId, "No such species");
+        uint256 id = ownedCryptomons[msg.sender][speciesId];
+
+        if (id == 0) {
+            nextCryptomonId++;
+            cryptomons[nextCryptomonId] = Cryptomon(speciesId, msg.sender, 0, 1, 0, false);
+            ownedCryptomons[msg.sender][speciesId] = nextCryptomonId;
+        } else {
+            cryptomons[id].exp += DUPLICATE_EXP;
+        }
+    }
+}

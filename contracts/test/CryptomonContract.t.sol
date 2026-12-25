@@ -16,6 +16,10 @@ contract CryptomonContractTest is Test {
         return kit;
     }
 
+    function makeSpecies(string memory aName) internal {
+        game.addSpecies(aName, GameRules.Element.Fire, 100, 100, 2, 1, makeKit());
+    }
+
     function test_adminCompare() public {
         assertEq(game.admin(), address(this));
     }
@@ -52,6 +56,94 @@ contract CryptomonContractTest is Test {
             assertEq(kit[i].energyCost, tSpecies.abilityKit[i].energyCost);
             assertEq(kit[i].energyCostStep, tSpecies.abilityKit[i].energyCostStep);
         }
+    }
+
+    function test_nonExistingSpecies() public {
+        vm.expectRevert("No such species");
+        game.pullCryptomon(1);
+    }
+
+    function test_newSpeciesObtained() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.pullCryptomon(1);
+        uint256 id = game.ownedCryptomons(player, 1);
+        CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
+        assertEq(id, uint256(1));
+        assertEq(mon.owner, player);
+        assertEq(mon.speciesId, 1);
+        assertEq(mon.exp, 0);
+        assertEq(mon.evolutionStage, 1);
+        assertFalse(mon.isDead);
+    }
+
+    function test_duplicateSpeciesObtained() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.pullCryptomon(1);
+        vm.prank(player);
+        game.pullCryptomon(1);
+        uint256 id = game.ownedCryptomons(player, 1);
+        CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
+        assertEq(id, uint256(1));
+        assertEq(mon.owner, player);
+        assertEq(mon.speciesId, 1);
+        assertEq(mon.exp, 50);
+        assertEq(mon.evolutionStage, 1);
+        assertFalse(mon.isDead);
+    }
+
+    function test_twoPlayersPulling() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.pullCryptomon(1);
+        vm.prank(player);
+        game.pullCryptomon(1);
+        uint256 id = game.ownedCryptomons(player, 1);
+        CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
+        assertEq(id, uint256(1));
+        assertEq(mon.owner, player);
+        assertEq(mon.speciesId, 1);
+        assertEq(mon.exp, 50);
+        assertEq(mon.evolutionStage, 1);
+        assertFalse(mon.isDead);
+
+        address player2 = address(0xBEBE);
+        makeSpecies("second");
+        vm.prank(player2);
+        game.pullCryptomon(2);
+        uint256 id2 = game.ownedCryptomons(player2, 2);
+        CryptomonContract.Cryptomon memory mon2 = game.getCryptomon(id2);
+        assertEq(id2, uint256(2));
+        assertEq(mon2.owner, player2);
+        assertEq(mon2.speciesId, 2);
+        assertEq(mon2.exp, 0);
+        assertEq(mon2.evolutionStage, 1);
+        assertFalse(mon2.isDead);
+
+        vm.prank(player2);
+        game.pullCryptomon(1);
+        uint256 id3 = game.ownedCryptomons(player2, 1);
+        CryptomonContract.Cryptomon memory mon3 = game.getCryptomon(id3);
+        assertEq(id3, uint256(3));
+        assertEq(mon3.owner, player2);
+        assertEq(mon3.speciesId, 1);
+        assertEq(mon3.exp, 0);
+        assertEq(mon3.evolutionStage, 1);
+        assertFalse(mon3.isDead);
+
+        vm.prank(player);
+        game.pullCryptomon(1);
+        mon = game.getCryptomon(id);
+        assertEq(id, uint256(1));
+        assertEq(mon.owner, player);
+        assertEq(mon.speciesId, 1);
+        assertEq(mon.exp, 100);
+        assertEq(mon.evolutionStage, 1);
+        assertFalse(mon.isDead);
     }
 }
 
