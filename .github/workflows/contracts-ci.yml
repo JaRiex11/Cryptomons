@@ -1,5 +1,5 @@
 
-name: CI
+name: Contracts CI
 
 # Минимально необходимые разрешения
 permissions: {}
@@ -9,10 +9,18 @@ on:
   push:
     branches:
       - "**"
+    paths:
+      - "contracts/**"
+      - ".gitmodules"
+      - ".github/workflows/contracts-ci.yml"
 
   pull_request:
     branches:
       - "**"
+    paths:
+      - "contracts/**"
+      - ".gitmodules"
+      - ".github/workflows/contracts-ci.yml"
 
   workflow_dispatch:
 
