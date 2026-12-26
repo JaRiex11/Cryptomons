@@ -81,3 +81,33 @@ const number = await publicClient.readContract({
 });
 
 console.log("Updated number:", number.toString());
+
+// Вызываем increment()
+console.log("\nSending increment transaction...");
+
+const incrementHash = await walletClient.writeContract({
+    address: contractAddress,
+    abi: viemDemoAbi,
+    functionName: "increment"
+});
+
+console.log("Transaction hash:", incrementHash);
+
+const incrementReceipt = await publicClient.waitForTransactionReceipt({
+    hash: incrementHash
+});
+
+console.log("Transaction status:", incrementReceipt.status);
+
+if (incrementReceipt.status !== "success") {
+    throw new Error("Increment transaction failed");
+}
+
+// Читаем обновлённое значение
+const updatedNumber = await publicClient.readContract({
+    address: contractAddress,
+    abi: viemDemoAbi,
+    functionName: "number"
+});
+
+console.log("Number after increment:", updatedNumber.toString());
