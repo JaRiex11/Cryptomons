@@ -1,0 +1,20 @@
+:root {
+  font-family: Arial, sans-serif;
+  color: white;
+  background: #15151f;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 30px;
+  min-width: 320px;
+  min-height: 100vh;
+}
