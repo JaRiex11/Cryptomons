@@ -1,4 +1,3 @@
-
 import walletIcon from '../assets/wallet.svg'
 
 function Profile({
