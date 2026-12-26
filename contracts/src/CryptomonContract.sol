@@ -61,6 +61,10 @@ contract CryptomonContract {
         admin = msg.sender;
     }
 
+    event SpeciesAdded(uint256 indexed speciesId, string name);
+    event CryptomonCreated(uint256 indexed cryptomonId, address indexed owner);
+    event CryptomonExperienceChanged(uint256 indexed cryptomonId, uint256 cryptomonExp);
+
     function addSpecies(
         string memory aName,
         GameRules.Element aElement,
@@ -82,6 +86,8 @@ contract CryptomonContract {
         s.abilityKit[0] = aAbilityKit[0];
         s.abilityKit[1] = aAbilityKit[1];
         s.abilityKit[2] = aAbilityKit[2];
+
+        emit SpeciesAdded(nextSpeciesId, aName);
     }
 
     function getSpecies(uint8 id) external view returns (Species memory) {
@@ -101,6 +107,7 @@ contract CryptomonContract {
             ownedCryptomons[msg.sender][speciesId] = nextCryptomonId;
             Player storage player = players[msg.sender];
             player.cryptomonIds.push(nextCryptomonId);
+            emit CryptomonCreated(nextCryptomonId, msg.sender);
         } else {
             addExp(id, DUPLICATE_EXP);
         }
@@ -143,6 +150,31 @@ contract CryptomonContract {
         return exp / EXP_PER_LEVEL + 1;
     }
 
+    function getPlayer(address playerAddress) external view returns (Player memory) {
+        return players[playerAddress];
+    }
+
+    function sortTeam(address playerAddress) internal {
+        Player storage player = players[playerAddress];
+        uint256[3] memory team = player.activeTeam;
+        uint256 lvl1 = getLevel(cryptomons[team[0]].exp);
+        uint256 lvl2 = getLevel(cryptomons[team[1]].exp);
+        uint256 lvl3 = getLevel(cryptomons[team[2]].exp);
+        if (lvl1 > lvl2) {
+            (lvl1, lvl2) = (lvl2, lvl1);
+            (team[0], team[1]) = (team[1], team[0]);
+        }
+        if (lvl2 > lvl3) {
+            (lvl2, lvl3) = (lvl3, lvl2);
+            (team[1], team[2]) = (team[2], team[1]);
+        }
+        if (lvl1 > lvl2) {
+            (lvl1, lvl2) = (lvl2, lvl1);
+            (team[0], team[1]) = (team[1], team[0]);
+        }
+        player.activeTeam = team;
+    }
+
     function addExp(uint256 cryptomonId, uint256 additionalExp) internal {
         Cryptomon storage mon = cryptomons[cryptomonId];
         uint256 prevLvl = getLevel(mon.exp);
@@ -150,10 +182,27 @@ contract CryptomonContract {
         uint256 newLvl = getLevel(mon.exp);
         if (newLvl > prevLvl) {
             players[mon.owner].coins += LVL_UP_REWARD * (newLvl - prevLvl);
+            if (
+                cryptomonId == players[mon.owner].activeTeam[0] || cryptomonId == players[mon.owner].activeTeam[1]
+                    || cryptomonId == players[mon.owner].activeTeam[2]
+            ) {
+                sortTeam(mon.owner);
+            }
         }
+        emit CryptomonExperienceChanged(cryptomonId, mon.exp);
     }
 
-    function getPlayer(address playerAddress) external view returns (Player memory) {
-        return players[playerAddress];
+    function setActiveTeam(uint256[3] memory newTeam) external {
+        Player storage player = players[msg.sender];
+        for (uint256 i; i < 3; i++) {
+            require(cryptomons[newTeam[i]].owner == msg.sender, "Not your Cryptomon");
+        }
+        require(
+            newTeam[0] != newTeam[1] && newTeam[0] != newTeam[2] && newTeam[1] != newTeam[2],
+            "Cryptomons must be unique"
+        );
+
+        player.activeTeam = newTeam;
+        sortTeam(msg.sender);
     }
 }

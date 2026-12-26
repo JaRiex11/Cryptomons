@@ -86,6 +86,18 @@ function test_onesAndTwos() public pure
     - uint256[3] activeTeam; `Криптомоны активной команды игрока`
 
 ---
+event SpeciesAdded(uint256 indexed speciesId, string name);
+`событие добавления вида, передает идентификатор вида и название`
+
+event CryptomonCreated(uint256 indexed cryptomonId, address indexed owner);
+`событие появления нового Криптомона, передает идентификатор Криптомона и адрес владельца`
+
+event CryptomonExperienceChanged(uint256 indexed cryptomonId, uint256 cryptomonExp);
+`событие изменения опыта Криптомона, передает идентификатор Криптомона и его опыт`
+---
+address public admin;
+`адрес админа`
+
 uint8 public nextSpeciesId`отслеживание идентификатора следующего вида Криптомона`
 
 uint256 nextCryptomonId `отслеживание идентификатора следующего Криптомона`
@@ -158,12 +170,37 @@ function getLevel(uint256 exp) public pure returns(uint256)
 `ф-я рассчета уровня Криптомона, принимает количество опыта, возвращает уровень`
 
 function addExp(uint256 cryptomonId, uint256 additionalExp) internal
-`ф-я добавления опыта, принимает идентификатор Криптомона и начисляемый опыт. начисляет игроку награды за поднятие уровня`
+`ф-я добавления опыта, принимает идентификатор Криптомона и начисляемый опыт. начисляет игроку награды за поднятие уровн, если уровень Криптомона активной команды повысился - сортируем команду по уровню`
 
 function getPlayer(address playerAddress) external view returns(Player memory)
 `ф-я получения игрока, доступна извне только для просмотра, принимает адрес игрока, возвращает игрока`
 
+function setActiveTeam(uint256[3] memory newTeam) external
+`ф-я установки активной команды Криптомоной игрока. принимает массив трех идентификаторов Криптомонов. Проверка на владение Криптомонами, проверка на то что все Криптомоны команды разные, сортирует Криптомонов в команде по уровню`
+
+function sortTeam(address playerAddress) internal
+`ф-я сортирующая команду Криптомонов в порядке возрастания их уровней`
+
 ## тесты
+contract CryptomonHarness is CryptomonContract
+`тестовый пульт с функциями для упрощения тестирования и имитации игрового процесса`
+---
+function test_eventSpeciesAdded() public
+`тест на корректность события создания вида`
+
+function test_eventCryptomonCreated() public
+`тест на корректность события добавления Криптомона`
+
+function test_eventCryptomonExperienceChanged() public
+`тест на корректность события добавления опыта Криптомону`
+---
+
+function giveCryptomon(uint8 speciesId) external
+`обходная ф-я добавления Криптомона игроку. принимает идентификатор вида`
+
+function giveExp(uint256 cryptomon, uint256 exp) external
+`обходная ф-я выдачи опыта Криптомону. принимает идентификатор Криптомона и добавляемый опыт`
+
 function makeKit() internal pure returns(CryptomonContract.Ability[3] memory)
 `вспомогательная ф-я. создает набор из 3 способностей`
 
@@ -222,4 +259,22 @@ function test_notEnoughCoins() public
 `проверка отказа прокрутки автомата при недостаточном количестве монеток у игрока`
 
 function test_strangerCantStartNewVersion() public
-`проверка на запрет перехода на новую версию от имени игрока а не алмина`
+`проверка на запрет перехода на новую версию от имени игрока а не админа`
+
+function test_correctTeam() public
+`проверка корректности формирования команды`
+
+function test_sortAfterLvlUp() public
+`проверка корректной сортировки команды Криптомонов после повышения уровня Криптомонов`
+
+function test_firstLvlUpThenAdd() public
+`проверка корректной сортировки команды Криптомонов в ситуации когда уровень Криптомона был повышен до добавления в команду`
+
+function test_notYourMonster() public
+`проверка на отказ составления команды игроком не являющимся хозяином добавляемых в команду Криптомонов`
+
+function test_addingNonExistingCryptomon() public
+`проверка отказа добавления в команду несуществующего Криптомона`
+
+function test_cryptomonsMustBeUnique() public 
+`проверка отказа добавления в команду двух одинковых Криптомонов`
