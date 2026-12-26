@@ -4,6 +4,11 @@ import {GameRules} from "./GameRules.sol";
 
 contract CryptomonContract {
     uint256 constant EVOLUTION_TIME = 3 days;
+    uint256 constant COINS_PER_VERSION = 2;
+    uint256 constant SPIN_COST = 2;
+    uint256 constant LVL_UP_REWARD = 1;
+    uint256 constant EXP_PER_LEVEL = 100;
+    uint256 constant DUPLICATE_EXP = 50;
 
     struct Ability {
         string name;
@@ -32,10 +37,25 @@ contract CryptomonContract {
         bool isDead;
     }
 
-    uint8 public nextSpeciesId;
-    mapping(uint8 => Species) species;
+    struct Player {
+        uint256 coins;
+        uint256 lastClaimedCoinsVersion;
+        uint256[] cryptomonIds;
+        uint256[3] activeTeam;
+    }
 
     address public admin;
+
+    uint8 public nextSpeciesId;
+    uint256 nextCryptomonId;
+    uint256 public currentVersion = 1;
+    uint8[] public reel;
+    uint256 reelPosition;
+
+    mapping(uint8 => Species) species;
+    mapping(uint256 => Cryptomon) cryptomons;
+    mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
+    mapping(address => Player) public players;
 
     constructor() {
         admin = msg.sender;
@@ -72,32 +92,25 @@ contract CryptomonContract {
         return cryptomons[id];
     }
 
-    mapping(uint256 => Cryptomon) cryptomons;
-    uint256 nextCryptomonId;
-    mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
-    uint256 constant DUPLICATE_EXP = 50;
-
     function pullCryptomon(uint8 speciesId) internal {
         require(speciesId != 0 && speciesId <= nextSpeciesId, "No such species");
         uint256 id = ownedCryptomons[msg.sender][speciesId];
-
         if (id == 0) {
             nextCryptomonId++;
             cryptomons[nextCryptomonId] = Cryptomon(speciesId, msg.sender, 0, 1, 0, false);
             ownedCryptomons[msg.sender][speciesId] = nextCryptomonId;
+            Player storage player = players[msg.sender];
+            player.cryptomonIds.push(nextCryptomonId);
         } else {
-            cryptomons[id].exp += DUPLICATE_EXP;
+            addExp(id, DUPLICATE_EXP);
         }
     }
 
-
-    uint8[] public reel;
-    uint256 reelPosition;
     function setReel(uint8[] memory newReel) external {
         require(msg.sender == admin, "Not admin");
         require(newReel.length > 0, "Invalid reel");
-        for(uint256 i; i < newReel.length; i++){
-           require(newReel[i] != 0 && newReel[i] <= nextSpeciesId, "No such species");
+        for (uint256 i; i < newReel.length; i++) {
+            require(newReel[i] != 0 && newReel[i] <= nextSpeciesId, "No such species");
         }
         reel = newReel;
         reelPosition = 0;
@@ -105,8 +118,42 @@ contract CryptomonContract {
 
     function spin() external {
         require(reel.length > 0, "Invalid reel");
+
+        Player storage player = players[msg.sender];
+        require(player.coins >= SPIN_COST, "Not enough coins");
+        player.coins -= SPIN_COST;
+
         pullCryptomon(reel[reelPosition]);
         reelPosition = (reelPosition + 1) % reel.length;
-        
+    }
+
+    function startNewVersion() external {
+        require(msg.sender == admin, "Not admin");
+        currentVersion++;
+    }
+
+    function claimCoins() external {
+        Player storage player = players[msg.sender];
+        require(player.lastClaimedCoinsVersion < currentVersion, "Coins already claimed");
+        player.coins += COINS_PER_VERSION;
+        player.lastClaimedCoinsVersion = currentVersion;
+    }
+
+    function getLevel(uint256 exp) public pure returns (uint256) {
+        return exp / EXP_PER_LEVEL + 1;
+    }
+
+    function addExp(uint256 cryptomonId, uint256 additionalExp) internal {
+        Cryptomon storage mon = cryptomons[cryptomonId];
+        uint256 prevLvl = getLevel(mon.exp);
+        mon.exp += additionalExp;
+        uint256 newLvl = getLevel(mon.exp);
+        if (newLvl > prevLvl) {
+            players[mon.owner].coins += LVL_UP_REWARD * (newLvl - prevLvl);
+        }
+    }
+
+    function getPlayer(address playerAddress) external view returns (Player memory) {
+        return players[playerAddress];
     }
 }

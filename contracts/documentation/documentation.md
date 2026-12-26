@@ -79,6 +79,11 @@ function test_onesAndTwos() public pure
     - uint8 evolutionStage; `стадия эволюции`
     - uint256 evolutionEndsAt; `дата окончания процесса эволюции`
     - bool isDead; `мертв?`
+- Player `Игрок`
+    - uint256 coins; `количество монеток для КриптоПона`
+    - uint256 lastClaimedCoinsVersion; `последняя версия в которой игрок забирал бесплатные монетки`
+    - uint256[] cryptomonIds; `идентификаторы Криптомонов игрока`
+    - uint256[3] activeTeam; `Криптомоны активной команды игрока`
 
 ---
 uint8 public nextSpeciesId`отслеживание идентификатора следующего вида Криптомона`
@@ -94,14 +99,35 @@ mapping (uint256 => Cryptomon) cryptomons
 mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
 `каталог номеров Криптомонов игрока, адрес игрока => номер вида => номер Криптомона`
 
-uint256 constant DUPLICATE_EXP = 50;
-`сколько опыта получает монстр игрока, если игрок вытянул монстра этого типа повторно`
+mapping(address => Player) public players;
+`каталог игроков, адрес игрока => структура(данные игрока)`
 
 uint8[] public reel;
 `лента видов Криптомонов в автомате`
 
 uint256 reelPosition;
 `позиция следующего Криптомона`
+
+uint256 public currentVersion;
+`нынешняя версия`
+---
+uint256 constant EVOLUTION_TIME = 3 days;
+`константа времени эволюции в реальных днях`
+
+uint256 constant DUPLICATE_EXP = 50;
+`сколько опыта получает монстр игрока, если игрок вытянул монстра этого типа повторно`
+
+uint256 constant COINS_PER_VERSION = 2;
+`константа количества монеток получаемых бесплатно каждую версию`
+
+uint256 constant SPIN_COST = 2;
+`константа стоимости проктурки автомата`
+
+uint256 constant LVL_UP_REWARD = 1;
+`константа награды за подтяние уровня Криптомона в монетках`
+
+uint256 constant EXP_PER_LEVEL = 100;
+`константа необходимого для поднятия уровня опыта`
 
 ---	
 function addSpecies(string memory aName, GameRules.Element aElement, uint256 aBaseHealth, uint256 aBaseEnergy, uint256 aBaseHealthStep, uint256 aBaseEnergyStep, Ability[3] memory aAbilityKit) external
@@ -120,7 +146,22 @@ function setReel(uint8[] memory newReel) external
 `ф-я создания ленты, принимает массив reel. проверка на админа, проверка на корректность ленты`
 
 function spin() external 
-`ф-я прокрутки автомата. сдвигает указатель на следующего Криптомона ленты, зацикливание ленты по достижении ее конца, проверка на корректность ленты, вызов pullCryptomon`
+`ф-я прокрутки автомата. сдвигает указатель на следующего Криптомона ленты, зацикливание ленты по достижении ее конца, проверка на корректность ленты, вызов pullCryptomon, проверка на наличие монеток у игрока, забираем у игрока необходимое количество монеток за прокрутку`
+
+function startNewVersion() external
+`ф-я начала новой версии игры. внешняя - проверка на админа`
+
+function claimCoins() external
+`ф-я получения монеток за новую версию, проверка не получал ли игрок монетки в этой версии, фиксация последней версии в которой игрок получил монетки`
+
+function getLevel(uint256 exp) public pure returns(uint256)
+`ф-я рассчета уровня Криптомона, принимает количество опыта, возвращает уровень`
+
+function addExp(uint256 cryptomonId, uint256 additionalExp) internal
+`ф-я добавления опыта, принимает идентификатор Криптомона и начисляемый опыт. начисляет игроку награды за поднятие уровня`
+
+function getPlayer(address playerAddress) external view returns(Player memory)
+`ф-я получения игрока, доступна извне только для просмотра, принимает адрес игрока, возвращает игрока`
 
 ## тесты
 function makeKit() internal pure returns(CryptomonContract.Ability[3] memory)
@@ -128,6 +169,9 @@ function makeKit() internal pure returns(CryptomonContract.Ability[3] memory)
 
 function makeSpecies(string memory aName) internal
 `вспомогательная ф-я. создает вид Криптомона с заданным именем`
+
+function spinInNewVersion() public
+`вспомогательная ф-я. обновляет версию от имени админа, забирает монетки за новую версию от имени игрока, крутит автомат от имени игрока`
 
 function test_adminCompare() public
 `этот контракт вызван админом`
@@ -168,3 +212,14 @@ function test_reelLoops() public
 function test_newReelStartsOver() public
 `проверка перевода указателя в начало ленты при установке новой ленты`
 
+function test_rewardForNewLevel() public
+`проверка выдачи монеток игроку за поднятие уровня монстра, проверка поднятия уровня монстра`
+
+function test_claimingCoinsTwiceSameVersion() public
+`проверка на запрет получения игроком бесплатных монеток дважды за одну версию`
+
+function test_notEnoughCoins() public 
+`проверка отказа прокрутки автомата при недостаточном количестве монеток у игрока`
+
+function test_strangerCantStartNewVersion() public
+`проверка на запрет перехода на новую версию от имени игрока а не алмина`

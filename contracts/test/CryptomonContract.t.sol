@@ -20,6 +20,14 @@ contract CryptomonContractTest is Test {
         game.addSpecies(aName, GameRules.Element.Fire, 100, 100, 2, 1, makeKit());
     }
 
+    function spinInNewVersion(address player) internal {
+        game.startNewVersion();
+        vm.prank(player);
+        game.claimCoins();
+        vm.prank(player);
+        game.spin();
+    }
+
     function test_adminCompare() public {
         assertEq(game.admin(), address(this));
     }
@@ -71,8 +79,7 @@ contract CryptomonContractTest is Test {
         uint8[] memory r = new uint8[](1);
         r[0] = 1;
         game.setReel(r);
-        vm.prank(player);
-        game.spin();
+        spinInNewVersion(player);
         uint256 id = game.ownedCryptomons(player, 1);
         CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
         assertEq(id, uint256(1));
@@ -90,10 +97,8 @@ contract CryptomonContractTest is Test {
         r[0] = 1;
         r[1] = 1;
         game.setReel(r);
-        vm.prank(player);
-        game.spin();
-        vm.prank(player);
-        game.spin();
+        spinInNewVersion(player);
+        spinInNewVersion(player);
         uint256 id = game.ownedCryptomons(player, 1);
         CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
         assertEq(id, uint256(1));
@@ -115,10 +120,8 @@ contract CryptomonContractTest is Test {
         r[3] = 1;
         r[4] = 1;
         game.setReel(r);
-        vm.prank(player);
-        game.spin();
-        vm.prank(player);
-        game.spin();
+        spinInNewVersion(player);
+        spinInNewVersion(player);
         uint256 id = game.ownedCryptomons(player, 1);
         CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
         assertEq(id, uint256(1));
@@ -129,8 +132,7 @@ contract CryptomonContractTest is Test {
         assertFalse(mon.isDead);
 
         address player2 = address(0xBEBE);
-        vm.prank(player2);
-        game.spin();
+        spinInNewVersion(player2);
         uint256 id2 = game.ownedCryptomons(player2, 2);
         CryptomonContract.Cryptomon memory mon2 = game.getCryptomon(id2);
         assertEq(id2, uint256(2));
@@ -140,8 +142,7 @@ contract CryptomonContractTest is Test {
         assertEq(mon2.evolutionStage, 1);
         assertFalse(mon2.isDead);
 
-        vm.prank(player2);
-        game.spin();
+        spinInNewVersion(player2);
         uint256 id3 = game.ownedCryptomons(player2, 1);
         CryptomonContract.Cryptomon memory mon3 = game.getCryptomon(id3);
         assertEq(id3, uint256(3));
@@ -151,8 +152,7 @@ contract CryptomonContractTest is Test {
         assertEq(mon3.evolutionStage, 1);
         assertFalse(mon3.isDead);
 
-        vm.prank(player);
-        game.spin();
+        spinInNewVersion(player);
         mon = game.getCryptomon(id);
         assertEq(id, uint256(1));
         assertEq(mon.owner, player);
@@ -183,8 +183,10 @@ contract CryptomonContractTest is Test {
         game.setReel(r);
     }
 
-    function test_spinWithoutReel() public{
+    function test_spinWithoutReel() public {
+        address player = address(0xBEEF);
         vm.expectRevert("Invalid reel");
+        vm.prank(player);
         game.spin();
     }
 
@@ -196,12 +198,9 @@ contract CryptomonContractTest is Test {
         r[0] = 1;
         r[1] = 2;
         game.setReel(r);
-        vm.prank(player);
-        game.spin();
-        vm.prank(player);
-        game.spin();
-        vm.prank(player);
-        game.spin();
+        spinInNewVersion(player);
+        spinInNewVersion(player);
+        spinInNewVersion(player);
 
         uint256 id1 = game.ownedCryptomons(player, 1);
         CryptomonContract.Cryptomon memory mon1 = game.getCryptomon(id1);
@@ -230,11 +229,9 @@ contract CryptomonContractTest is Test {
         r[0] = 1;
         r[1] = 2;
         game.setReel(r);
-        vm.prank(player);
-        game.spin();
+        spinInNewVersion(player);
         game.setReel(r);
-        vm.prank(player);
-        game.spin();
+        spinInNewVersion(player);
 
         uint256 id1 = game.ownedCryptomons(player, 1);
         CryptomonContract.Cryptomon memory mon1 = game.getCryptomon(id1);
@@ -246,5 +243,47 @@ contract CryptomonContractTest is Test {
         assertFalse(mon1.isDead);
     }
 
+    function test_rewardForNewLevel() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        uint8[] memory r = new uint8[](1);
+        r[0] = 1;
+        game.setReel(r);
+        spinInNewVersion(player);
+        spinInNewVersion(player);
+        spinInNewVersion(player);
+        uint256 id1 = game.ownedCryptomons(player, 1);
+        CryptomonContract.Cryptomon memory mon1 = game.getCryptomon(id1);
+        assertEq(mon1.exp, 100);
+        assertEq(game.getLevel(mon1.exp), 2);
+        assertEq(game.getPlayer(player).coins, 1);
+    }
+
+    function test_claimingCoinsTwiceSameVersion() public {
+        address player = address(0xBEEF);
+        vm.prank(player);
+        game.claimCoins();
+        vm.prank(player);
+        vm.expectRevert("Coins already claimed");
+        game.claimCoins();
+    }
+
+    function test_notEnoughCoins() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        uint8[] memory r = new uint8[](1);
+        r[0] = 1;
+        game.setReel(r);
+        vm.prank(player);
+        vm.expectRevert("Not enough coins");
+        game.spin();
+    }
+
+    function test_strangerCantStartNewVersion() public {
+        address player = address(0xBEEF);
+        vm.prank(player);
+        vm.expectRevert("Not admin");
+        game.startNewVersion();
+    }
 }
 
