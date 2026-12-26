@@ -94,6 +94,12 @@ event CryptomonCreated(uint256 indexed cryptomonId, address indexed owner);
 
 event CryptomonExperienceChanged(uint256 indexed cryptomonId, uint256 cryptomonExp);
 `событие изменения опыта Криптомона, передает идентификатор Криптомона и его опыт`
+
+event EvolutionStarted(uint256 indexed cryptomonId, uint256 evolutionEndsAt);
+`событие начала эволюции Криптомона, передает идентификатор Криптомона и время окончания эволюции`
+
+event EvolutionCompleted(uint256 indexed cryptomonId);
+`событие окончания эволюции Криптомона, передает идентификатор Криптомона`
 ---
 address public admin;
 `адрес админа`
@@ -126,7 +132,7 @@ uint256 reelPosition;
 uint256 public currentVersion;
 `нынешняя версия`
 ---
-uint256 constant EVOLUTION_TIME = 3 days;
+uint256 public constant EVOLUTION_TIME = 3 days;
 `константа времени эволюции в реальных днях`
 
 uint256 constant DUPLICATE_EXP = 50;
@@ -143,6 +149,9 @@ uint256 constant LVL_UP_REWARD = 1;
 
 uint256 constant EXP_PER_LEVEL = 100;
 `константа необходимого для поднятия уровня опыта`
+
+uint256 constant EVOLUTION_LVL = 3;
+`константа уровня на котором происходит эволюция`
 
 ---	
 function addSpecies(string memory aName, GameRules.Element aElement, uint256 aBaseHealth, uint256 aBaseEnergy, uint256 aBaseHealthStep, uint256 aBaseEnergyStep, Ability[3] memory aAbilityKit) external
@@ -184,6 +193,9 @@ function setActiveTeam(uint256[3] memory newTeam) external
 function sortTeam(address playerAddress) internal
 `ф-я сортирующая команду Криптомонов в порядке возрастания их уровней`
 
+function completeEvolution(uint256 cryptomonId) external
+`ф-я завершения эволюции, принимает идентификатор Криптомона`
+
 ## тесты
 contract CryptomonHarness is CryptomonContract
 `тестовый пульт с функциями для упрощения тестирования и имитации игрового процесса`
@@ -196,6 +208,12 @@ function test_eventCryptomonCreated() public
 
 function test_eventCryptomonExperienceChanged() public
 `тест на корректность события добавления опыта Криптомону`
+
+function test_eventEvolutionStarted() public
+`тест на корректность события начала эволюции`
+
+function test_eventEvolutionCompleted() public
+`тест на корректность события окончания эволюции`
 ---
 
 function giveCryptomon(uint8 speciesId) external
@@ -290,3 +308,12 @@ function test_setBattleContract() public
 
 function test_successfulBattleSet() public
 `удачный пример задания контракта битвы и выдачи опыта`
+
+function test_strangerCryptomonEvolution() public
+`проверка на отказ окончания эволюции если игрок не владеет эволюционирующим Криптомонов`
+
+function test_cryptomonNotEvolving() public
+`проверка на отказ окончания эволюции если Криптомон не эволюционирует`
+
+function test_evolutionNotFinished() public
+`проверка на отказ окончания эволюции если эволюция не окончена`

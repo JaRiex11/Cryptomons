@@ -43,6 +43,30 @@ contract CryptomonContractTest is Test {
         game.giveExp(1, 100);
     }
 
+    function test_eventEvolutionStarted() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        vm.expectEmit();
+        emit CryptomonContract.EvolutionStarted(1, block.timestamp + game.EVOLUTION_TIME());
+        game.giveExp(1, 200);
+    }
+
+    function test_eventEvolutionCompleted() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        vm.prank(player);
+        game.giveExp(1, 200);
+        vm.warp(block.timestamp + game.EVOLUTION_TIME());
+        vm.expectEmit();
+        emit CryptomonContract.EvolutionCompleted(1);
+        vm.prank(player);
+        game.completeEvolution(1);
+    }
+
     function makeKit() internal pure returns (CryptomonContract.Ability[3] memory) {
         CryptomonContract.Ability[3] memory kit;
         kit[0] = CryptomonContract.Ability("hit1", 20, 0, 0, 0);
@@ -480,6 +504,46 @@ contract CryptomonContractTest is Test {
         game.setBattleContract(btl);
         vm.prank(btl);
         game.rewardExp(1, 100);
+    }
+
+    function test_strangerCryptomonEvolution() public {
+        address player = address(0xBEEF);
+        address player2 = address(0xBEBE);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        vm.prank(player);
+        game.giveExp(1, 200);
+        vm.warp(block.timestamp + game.EVOLUTION_TIME());
+        vm.prank(player2);
+        vm.expectRevert("Not your cryptomon");
+        game.completeEvolution(1);
+    }
+
+    function test_cryptomonNotEvolving() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        vm.prank(player);
+        game.giveExp(1, 100);
+        vm.warp(block.timestamp + game.EVOLUTION_TIME());
+        vm.prank(player);
+        vm.expectRevert("Not evolving");
+        game.completeEvolution(1);
+    }
+
+    function test_evolutionNotFinished() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        vm.prank(player);
+        game.giveExp(1, 200);
+        vm.warp(block.timestamp);
+        vm.prank(player);
+        vm.expectRevert("Evolution not finished");
+        game.completeEvolution(1);
     }
 }
 

@@ -3,12 +3,13 @@ pragma solidity ^0.8.13;
 import {GameRules} from "./GameRules.sol";
 
 contract CryptomonContract {
-    uint256 constant EVOLUTION_TIME = 3 days;
+    uint256 public constant EVOLUTION_TIME = 3 days;
     uint256 constant COINS_PER_VERSION = 2;
     uint256 constant SPIN_COST = 2;
     uint256 constant LVL_UP_REWARD = 1;
     uint256 constant EXP_PER_LEVEL = 100;
     uint256 constant DUPLICATE_EXP = 50;
+    uint256 constant EVOLUTION_LVL = 3;
 
     struct Ability {
         string name;
@@ -65,6 +66,8 @@ contract CryptomonContract {
     event SpeciesAdded(uint256 indexed speciesId, string name);
     event CryptomonCreated(uint256 indexed cryptomonId, address indexed owner);
     event CryptomonExperienceChanged(uint256 indexed cryptomonId, uint256 cryptomonExp);
+    event EvolutionStarted(uint256 indexed cryptomonId, uint256 evolutionEndsAt);
+    event EvolutionCompleted(uint256 indexed cryptomonId);
 
     function setBattleContract(address newBattle) external {
         require(msg.sender == admin, "Not admin");
@@ -199,6 +202,10 @@ contract CryptomonContract {
             ) {
                 sortTeam(mon.owner);
             }
+            if (mon.evolutionStage == 1 && newLvl >= EVOLUTION_LVL && mon.evolutionEndsAt == 0) {
+                mon.evolutionEndsAt = block.timestamp + EVOLUTION_TIME;
+                emit EvolutionStarted(cryptomonId, mon.evolutionEndsAt);
+            }
         }
         emit CryptomonExperienceChanged(cryptomonId, mon.exp);
     }
@@ -215,5 +222,14 @@ contract CryptomonContract {
 
         player.activeTeam = newTeam;
         sortTeam(msg.sender);
+    }
+
+    function completeEvolution(uint256 cryptomonId) external {
+        require(msg.sender == cryptomons[cryptomonId].owner, "Not your cryptomon");
+        require(cryptomons[cryptomonId].evolutionEndsAt != 0, "Not evolving");
+        require(block.timestamp >= cryptomons[cryptomonId].evolutionEndsAt, "Evolution not finished");
+        cryptomons[cryptomonId].evolutionStage = 2;
+        cryptomons[cryptomonId].evolutionEndsAt = 0;
+        emit EvolutionCompleted(cryptomonId);
     }
 }
