@@ -98,6 +98,9 @@ event CryptomonExperienceChanged(uint256 indexed cryptomonId, uint256 cryptomonE
 address public admin;
 `адрес админа`
 
+address public battleContract;
+`адрес на контракт боя`
+
 uint8 public nextSpeciesId`отслеживание идентификатора следующего вида Криптомона`
 
 uint256 nextCryptomonId `отслеживание идентификатора следующего Криптомона`
@@ -278,3 +281,12 @@ function test_addingNonExistingCryptomon() public
 
 function test_cryptomonsMustBeUnique() public 
 `проверка отказа добавления в команду двух одинковых Криптомонов`
+
+function test_strangerCantRewardExp() public
+`проверка на отказ начисления опыта за победу при вызове не контрактов битвы`
+
+function test_setBattleContract() public
+`проверка отказа при попытке задания контракта битвы не от имени админа`
+
+function test_successfulBattleSet() public
+`удачный пример задания контракта битвы и выдачи опыта`

@@ -452,5 +452,34 @@ contract CryptomonContractTest is Test {
         vm.expectRevert("Cryptomons must be unique");
         game.setActiveTeam(team);
     }
+
+    function test_strangerCantRewardExp() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        vm.expectRevert("Not battle contract");
+        vm.prank(player);
+        game.rewardExp(1, 100);
+    }
+
+    function test_setBattleContract() public {
+        address player = address(0xBEEF);
+        address btl = address(0xBEBE);
+        vm.prank(player);
+        vm.expectRevert("Not admin");
+        game.setBattleContract(btl);
+    }
+
+    function test_successfulBattleSet() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        address btl = address(0xBEBE);
+        game.setBattleContract(btl);
+        vm.prank(btl);
+        game.rewardExp(1, 100);
+    }
 }
 

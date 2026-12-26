@@ -45,6 +45,7 @@ contract CryptomonContract {
     }
 
     address public admin;
+    address public battleContract;
 
     uint8 public nextSpeciesId;
     uint256 nextCryptomonId;
@@ -64,6 +65,16 @@ contract CryptomonContract {
     event SpeciesAdded(uint256 indexed speciesId, string name);
     event CryptomonCreated(uint256 indexed cryptomonId, address indexed owner);
     event CryptomonExperienceChanged(uint256 indexed cryptomonId, uint256 cryptomonExp);
+
+    function setBattleContract(address newBattle) external {
+        require(msg.sender == admin, "Not admin");
+        battleContract = newBattle;
+    }
+
+    function rewardExp(uint256 cryptomonId, uint256 amount) external {
+        require(msg.sender == battleContract, "Not battle contract");
+        addExp(cryptomonId, amount);
+    }
 
     function addSpecies(
         string memory aName,
