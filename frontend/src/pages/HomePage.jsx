@@ -11,10 +11,12 @@ import teamIcon from '../assets/team.svg'
 import Profile from '../components/Profile'
 
 function HomePage({
-    isWalletConnected,
-    walletAddress,
-    onConnect,
-    onDisconnect,
+      isWalletConnected,
+      walletAddress,
+      chainId,
+      isConnecting,
+      walletError,
+      onConnect,
     }) {
   const [activeTab, setActiveTab] = useState('team')
 
@@ -45,7 +47,7 @@ function HomePage({
 
     <section className="tab-content">
       {!isWalletConnected && activeTab !== 'profile' ? (
-        <h1>Подключите кошелёк</h1>
+        <h1>Подключите кошелёк в профиле</h1>
       ) : (
         <>
           {activeTab === 'team' && (
@@ -71,8 +73,10 @@ function HomePage({
           <Profile
             isWalletConnected={isWalletConnected}
             walletAddress={walletAddress}
+            chainId={chainId}
+            isConnecting={isConnecting}
+            walletError={walletError}
             onConnect={onConnect}
-            onDisconnect={onDisconnect}
           />
         )}
       </>

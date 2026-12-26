@@ -1,36 +1,98 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './App.css'
 
 import HomePage from './pages/HomePage'
 import BattlePage from './pages/BattlePage'
 
+import {
+  connectWallet,
+  getWalletState,
+  subscribeToWallet,
+} from './blockchain/wallet'
+
 function App() {
-  const [isWalletConnected, setIsWalletConnected] = useState(
-    localStorage.getItem('walletConnected') === 'true'
-  )
+  const [isWalletConnected, setIsWalletConnected] = useState(false)
+  const [walletAddress, setWalletAddress] = useState(null)
+  const [chainId, setChainId] = useState(null)
 
-  const [walletAddress, setWalletAddress] = useState(
-    localStorage.getItem('walletAddress') || ''
-  )
+  const [isConnecting, setIsConnecting] = useState(false)
+  const [walletError, setWalletError] = useState('')
 
-  // Временная имитация подключения кошелька
-  const connectWallet = () => {
-    const mockAddress = '0x1234...5678'
+  // Проверяем кошелёк при запуске и подписываемся на его изменения
+  useEffect(() => {
+    let isMounted = true
 
-    localStorage.setItem('walletConnected', 'true')
-    localStorage.setItem('walletAddress', mockAddress)
+    const unsubscribe = (() => {
+      try {
+        return subscribeToWallet((event) => {
+          if (!isMounted) return
 
-    setWalletAddress(mockAddress)
-    setIsWalletConnected(true)
-  }
+          if (event.type === 'accountsChanged') {
+            setIsWalletConnected(event.isConnected)
+            setWalletAddress(event.address)
+            setWalletError('')
+          }
 
-  const disconnectWallet = () => {
-    localStorage.removeItem('walletConnected')
-    localStorage.removeItem('walletAddress')
+          if (event.type === 'chainChanged') {
+            setChainId(event.chainId)
+          }
 
-    setWalletAddress('')
-    setIsWalletConnected(false)
+          if (event.type === 'disconnect') {
+            setIsWalletConnected(false)
+            setWalletAddress(null)
+            setChainId(null)
+          }
+        })
+      } catch (error) {
+        return () => {}
+      }
+    })()
+
+    const checkWallet = async () => {
+      try {
+        const wallet = await getWalletState()
+
+        if (!isMounted) return
+
+        setIsWalletConnected(wallet.isConnected)
+        setWalletAddress(wallet.address)
+        setChainId(wallet.chainId)
+        setWalletError('')
+      } catch (error) {
+        if (!isMounted) return
+
+        setIsWalletConnected(false)
+        setWalletAddress(null)
+        setChainId(null)
+        setWalletError(error.message)
+      }
+    }
+
+    checkWallet()
+
+    return () => {
+      isMounted = false
+      unsubscribe()
+    }
+  }, [])
+
+  // Настоящее подключение MetaMask
+  const handleConnectWallet = async () => {
+    try {
+      setIsConnecting(true)
+      setWalletError('')
+
+      const wallet = await connectWallet()
+
+      setWalletAddress(wallet.address)
+      setChainId(wallet.chainId)
+      setIsWalletConnected(true)
+    } catch (error) {
+      setWalletError(error.message || 'Ошибка подключения кошелька')
+    } finally {
+      setIsConnecting(false)
+    }
   }
 
   return (
@@ -42,8 +104,10 @@ function App() {
             <HomePage
               isWalletConnected={isWalletConnected}
               walletAddress={walletAddress}
-              onConnect={connectWallet}
-              onDisconnect={disconnectWallet}
+              chainId={chainId}
+              isConnecting={isConnecting}
+              walletError={walletError}
+              onConnect={handleConnectWallet}
             />
           }
         />

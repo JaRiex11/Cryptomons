@@ -130,6 +130,20 @@
   color: white;
 }
 
+.wallet-error {
+  margin: 0;
+  max-width: 400px;
+  color: #ff7777;
+  font-size: 14px;
+  text-align: center;
+}
+
+.wallet-network {
+  margin: 0;
+  color: #b8a8d8;
+  font-size: 14px;
+}
+
 .match-history img,
 .connect-wallet img,
 .fight img {
