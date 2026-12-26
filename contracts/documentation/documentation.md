@@ -97,6 +97,12 @@ mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
 uint256 constant DUPLICATE_EXP = 50;
 `сколько опыта получает монстр игрока, если игрок вытянул монстра этого типа повторно`
 
+uint8[] public reel;
+`лента видов Криптомонов в автомате`
+
+uint256 reelPosition;
+`позиция следующего Криптомона`
+
 ---	
 function addSpecies(string memory aName, GameRules.Element aElement, uint256 aBaseHealth, uint256 aBaseEnergy, uint256 aBaseHealthStep, uint256 aBaseEnergyStep, Ability[3] memory aAbilityKit) external
 `ф-я добавления нового вида Криптомонов в каталог, может быть вызвана извне - проверка на админа, принимает значения полей структуры Species`
@@ -109,6 +115,12 @@ function getCryptomon(uint256 id) external view returns (Cryptomon memory)
 
 function pullCryptomon(uint8 speciesId) external
 `ф-я обработки выкрученного Криптомона. если он не является повторкой - добавляет в общий списко и присваивает игроку, иначе - начисляет опыт монстру игрока такого же вида.есть проверка на существование "выкрученного" вида. ф-я может быть вызвана извне любым`
+
+function setReel(uint8[] memory newReel) external 
+`ф-я создания ленты, принимает массив reel. проверка на админа, проверка на корректность ленты`
+
+function spin() external 
+`ф-я прокрутки автомата. сдвигает указатель на следующего Криптомона ленты, зацикливание ленты по достижении ее конца, проверка на корректность ленты, вызов pullCryptomon`
 
 ## тесты
 function makeKit() internal pure returns(CryptomonContract.Ability[3] memory)
@@ -140,4 +152,19 @@ function test_duplicateSpeciesObtained() public
 
 function test_twoPlayersPulling() public
 `проверка корректности данных при получении Криптомонов двумя игроками (игрок1 получил одного и того же Криптомона трижны, игрок2 получил 2 разных, причем одного как у игрока1), смотрим на опыт Криптомонов`
+
+function test_unauthorizedSetReel() public 
+`проверка отказа создания ленты не админом`
+
+function test_emptyReel() public
+`проверка отказа создания пустой ленты`
+
+function test_spinWithoutReel() public
+`проверка отказа прокрутки несуществующей ленты`
+
+function test_reelLoops() public
+`проверка перевода указателя на следуюещго Криптомона в начало ленты при достижении ее конца`
+
+function test_newReelStartsOver() public
+`проверка перевода указателя в начало ленты при установке новой ленты`
 

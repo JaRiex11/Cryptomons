@@ -59,15 +59,20 @@ contract CryptomonContractTest is Test {
     }
 
     function test_nonExistingSpecies() public {
+        uint8[] memory r = new uint8[](1);
+        r[0] = 1;
         vm.expectRevert("No such species");
-        game.pullCryptomon(1);
+        game.setReel(r);
     }
 
     function test_newSpeciesObtained() public {
         address player = address(0xBEEF);
         makeSpecies("first");
+        uint8[] memory r = new uint8[](1);
+        r[0] = 1;
+        game.setReel(r);
         vm.prank(player);
-        game.pullCryptomon(1);
+        game.spin();
         uint256 id = game.ownedCryptomons(player, 1);
         CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
         assertEq(id, uint256(1));
@@ -81,10 +86,14 @@ contract CryptomonContractTest is Test {
     function test_duplicateSpeciesObtained() public {
         address player = address(0xBEEF);
         makeSpecies("first");
+        uint8[] memory r = new uint8[](2);
+        r[0] = 1;
+        r[1] = 1;
+        game.setReel(r);
         vm.prank(player);
-        game.pullCryptomon(1);
+        game.spin();
         vm.prank(player);
-        game.pullCryptomon(1);
+        game.spin();
         uint256 id = game.ownedCryptomons(player, 1);
         CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
         assertEq(id, uint256(1));
@@ -98,10 +107,18 @@ contract CryptomonContractTest is Test {
     function test_twoPlayersPulling() public {
         address player = address(0xBEEF);
         makeSpecies("first");
+        makeSpecies("second");
+        uint8[] memory r = new uint8[](5);
+        r[0] = 1;
+        r[1] = 1;
+        r[2] = 2;
+        r[3] = 1;
+        r[4] = 1;
+        game.setReel(r);
         vm.prank(player);
-        game.pullCryptomon(1);
+        game.spin();
         vm.prank(player);
-        game.pullCryptomon(1);
+        game.spin();
         uint256 id = game.ownedCryptomons(player, 1);
         CryptomonContract.Cryptomon memory mon = game.getCryptomon(id);
         assertEq(id, uint256(1));
@@ -112,9 +129,8 @@ contract CryptomonContractTest is Test {
         assertFalse(mon.isDead);
 
         address player2 = address(0xBEBE);
-        makeSpecies("second");
         vm.prank(player2);
-        game.pullCryptomon(2);
+        game.spin();
         uint256 id2 = game.ownedCryptomons(player2, 2);
         CryptomonContract.Cryptomon memory mon2 = game.getCryptomon(id2);
         assertEq(id2, uint256(2));
@@ -125,7 +141,7 @@ contract CryptomonContractTest is Test {
         assertFalse(mon2.isDead);
 
         vm.prank(player2);
-        game.pullCryptomon(1);
+        game.spin();
         uint256 id3 = game.ownedCryptomons(player2, 1);
         CryptomonContract.Cryptomon memory mon3 = game.getCryptomon(id3);
         assertEq(id3, uint256(3));
@@ -136,7 +152,7 @@ contract CryptomonContractTest is Test {
         assertFalse(mon3.isDead);
 
         vm.prank(player);
-        game.pullCryptomon(1);
+        game.spin();
         mon = game.getCryptomon(id);
         assertEq(id, uint256(1));
         assertEq(mon.owner, player);
@@ -145,5 +161,90 @@ contract CryptomonContractTest is Test {
         assertEq(mon.evolutionStage, 1);
         assertFalse(mon.isDead);
     }
+
+    function test_unauthorizedSetReel() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        makeSpecies("second");
+        uint8[] memory r = new uint8[](5);
+        r[0] = 1;
+        r[1] = 1;
+        r[2] = 2;
+        r[3] = 1;
+        r[4] = 1;
+        vm.prank(player);
+        vm.expectRevert("Not admin");
+        game.setReel(r);
+    }
+
+    function test_emptyReel() public {
+        uint8[] memory r = new uint8[](0);
+        vm.expectRevert("Invalid reel");
+        game.setReel(r);
+    }
+
+    function test_spinWithoutReel() public{
+        vm.expectRevert("Invalid reel");
+        game.spin();
+    }
+
+    function test_reelLoops() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        makeSpecies("second");
+        uint8[] memory r = new uint8[](2);
+        r[0] = 1;
+        r[1] = 2;
+        game.setReel(r);
+        vm.prank(player);
+        game.spin();
+        vm.prank(player);
+        game.spin();
+        vm.prank(player);
+        game.spin();
+
+        uint256 id1 = game.ownedCryptomons(player, 1);
+        CryptomonContract.Cryptomon memory mon1 = game.getCryptomon(id1);
+        assertEq(id1, uint256(1));
+        assertEq(mon1.owner, player);
+        assertEq(mon1.speciesId, 1);
+        assertEq(mon1.exp, 50);
+        assertEq(mon1.evolutionStage, 1);
+        assertFalse(mon1.isDead);
+
+        uint256 id2 = game.ownedCryptomons(player, 2);
+        CryptomonContract.Cryptomon memory mon2 = game.getCryptomon(id2);
+        assertEq(id2, uint256(2));
+        assertEq(mon2.owner, player);
+        assertEq(mon2.speciesId, 2);
+        assertEq(mon2.exp, 0);
+        assertEq(mon2.evolutionStage, 1);
+        assertFalse(mon2.isDead);
+    }
+
+    function test_newReelStartsOver() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        makeSpecies("second");
+        uint8[] memory r = new uint8[](2);
+        r[0] = 1;
+        r[1] = 2;
+        game.setReel(r);
+        vm.prank(player);
+        game.spin();
+        game.setReel(r);
+        vm.prank(player);
+        game.spin();
+
+        uint256 id1 = game.ownedCryptomons(player, 1);
+        CryptomonContract.Cryptomon memory mon1 = game.getCryptomon(id1);
+        assertEq(id1, uint256(1));
+        assertEq(mon1.owner, player);
+        assertEq(mon1.speciesId, 1);
+        assertEq(mon1.exp, 50);
+        assertEq(mon1.evolutionStage, 1);
+        assertFalse(mon1.isDead);
+    }
+
 }
 

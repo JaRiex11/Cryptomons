@@ -77,7 +77,7 @@ contract CryptomonContract {
     mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
     uint256 constant DUPLICATE_EXP = 50;
 
-    function pullCryptomon(uint8 speciesId) external {
+    function pullCryptomon(uint8 speciesId) internal {
         require(speciesId != 0 && speciesId <= nextSpeciesId, "No such species");
         uint256 id = ownedCryptomons[msg.sender][speciesId];
 
@@ -88,5 +88,25 @@ contract CryptomonContract {
         } else {
             cryptomons[id].exp += DUPLICATE_EXP;
         }
+    }
+
+
+    uint8[] public reel;
+    uint256 reelPosition;
+    function setReel(uint8[] memory newReel) external {
+        require(msg.sender == admin, "Not admin");
+        require(newReel.length > 0, "Invalid reel");
+        for(uint256 i; i < newReel.length; i++){
+           require(newReel[i] != 0 && newReel[i] <= nextSpeciesId, "No such species");
+        }
+        reel = newReel;
+        reelPosition = 0;
+    }
+
+    function spin() external {
+        require(reel.length > 0, "Invalid reel");
+        pullCryptomon(reel[reelPosition]);
+        reelPosition = (reelPosition + 1) % reel.length;
+        
     }
 }
