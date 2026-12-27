@@ -44,7 +44,7 @@ function App() {
             setChainId(null)
           }
         })
-      } catch (error) {
+      } catch {
         return () => {}
       }
     })()

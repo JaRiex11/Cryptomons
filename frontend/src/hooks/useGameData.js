@@ -29,6 +29,10 @@ export default function useGameData({
     const requestId = useRef(0);
     const transactionPending = useRef(false);
 
+    const invalidateRequests = useCallback(() => {
+        requestId.current++;
+    }, []);
+
     const isContractReady =
         isWalletConnected &&
         !!walletAddress &&
@@ -81,18 +85,11 @@ export default function useGameData({
         }
     }, [isContractReady, walletAddress]);
 
-    // Загружаем данные при подключении кошелька
-    useEffect(() => {
-        refreshGameData();
-
-        return () => {
-            requestId.current++;
-        };
-    }, [refreshGameData]);
-
-    // Автоматическое обновление данных при появлении нового блока
+    // Загружаем и обновляем данные при появлении новых блоков
     useEffect(() => {
         if (!isContractReady) return;
+
+        let isInitialLoad = true;
 
         const unwatch = publicClient.watchBlockNumber({
             pollingInterval: 1000,
@@ -101,7 +98,8 @@ export default function useGameData({
             onBlockNumber: () => {
                 if (transactionPending.current) return;
 
-                refreshGameData(true);
+                refreshGameData(!isInitialLoad);
+                isInitialLoad = false;
             },
 
             onError: (err) => {
@@ -114,8 +112,9 @@ export default function useGameData({
 
         return () => {
             unwatch();
+            invalidateRequests();
         };
-    }, [isContractReady, refreshGameData]);
+    }, [isContractReady, refreshGameData, invalidateRequests]);
 
     // Выполнение игровой транзакции
     const executeTransaction = async (action) => {

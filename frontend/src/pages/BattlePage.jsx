@@ -1,4 +1,4 @@
-function BattlePage({ isWalletConnected, walletAddress }) {
+function BattlePage({ isWalletConnected }) {
   return (
     <main className="profile-page">
       <section className="tab-content">
