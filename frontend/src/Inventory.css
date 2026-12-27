@@ -1,0 +1,153 @@
+/* ==================== Inventory ==================== */
+
+.inventory {
+    width: 100%;
+    min-height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 24px;
+    box-sizing: border-box;
+}
+
+.inventory > h1 {
+    width: 100%;
+    margin: 0;
+
+    text-align: center;
+}
+
+/* ==================== Inventory Grid ==================== */
+
+.inventory-grid {
+    flex: 1;
+
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    align-content: center;
+    align-items: center;
+    justify-items: center;
+
+    gap: clamp(24px, 4vw, 64px);
+
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+/* ==================== Inventory Item ==================== */
+
+.inventory-item {
+    width: 100%;
+    max-width: min(600px, 60dvh);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 20px;
+
+    min-width: 0;
+}
+
+.inventory-item-slot {
+    position: relative;
+
+    width: 100%;
+    aspect-ratio: 1 / 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    background: #29243b;
+    border: 2px solid #49375f;
+    border-radius: 24px;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.inventory-item-slot:hover {
+    background: #39304e;
+    border-color: #a77aff;
+}
+
+.inventory-item-sprite {
+    width: 72%;
+    height: 72%;
+
+    object-fit: contain;
+
+    user-select: none;
+    pointer-events: none;
+}
+
+.inventory-item-amount {
+    position: absolute;
+
+    right: 16px;
+    bottom: 16px;
+
+    padding: 8px 16px;
+
+    background: #15151f;
+    border-radius: 10px;
+
+    color: #ffffff;
+
+    font-size: clamp(24px, 2.5vw, 40px);
+    font-weight: 700;
+}
+
+.inventory-item-name {
+    color: #e4d9f7;
+
+    font-size: clamp(22px, 2.5vw, 36px);
+    font-weight: 600;
+    text-align: center;
+}
+
+/* ==================== Inventory Messages ==================== */
+
+.inventory-message {
+    color: #c4b6df;
+    text-align: center;
+}
+
+.inventory-error {
+    color: #ff9292;
+    text-align: center;
+}
+
+/* ==================== Adaptive ==================== */
+
+@media (max-height: 800px) {
+    .inventory {
+        gap: 12px;
+    }
+
+    .inventory-grid {
+        gap: 24px;
+        padding: 12px;
+    }
+
+    .inventory-item {
+        max-width: 55dvh;
+        gap: 12px;
+    }
+
+    .inventory-item-amount {
+        right: 12px;
+        bottom: 12px;
+
+        padding: 6px 12px;
+    }
+}

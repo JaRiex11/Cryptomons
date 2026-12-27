@@ -85,6 +85,13 @@ export async function completeEvolution(id) {
     ]);
 }
 
+// Воскрешение криптомона
+export async function reviveCryptomon(id) {
+    return writeContract('useHealingFruit', [
+        BigInt(id)
+    ]);
+}
+
 // Подписка на начало и завершение эволюции
 export function watchEvolutionEvents(onLogs, onError) {
     return publicClient.watchContractEvent({

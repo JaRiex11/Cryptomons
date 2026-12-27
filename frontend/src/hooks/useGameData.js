@@ -14,6 +14,7 @@ import {
     spin,
     setActiveTeam,
     completeEvolution,
+    reviveCryptomon,
     watchEvolutionEvents
 } from '../blockchain/cryptomonService';
 
@@ -203,9 +204,17 @@ export default function useGameData({
         }
     };
 
-    // Получение монет
+    // Получение награды
     const handleClaimCoins = async () => {
+        const isFirstClaim =
+            gameData?.player?.lastClaimedCoinsVersion === 0n;
+
         await executeTransaction(claimCoins);
+
+        return {
+            coins: isFirstClaim ? 6n : 2n,
+            fruits: 1n
+        };
     };
 
     // Получение криптомона
@@ -272,6 +281,25 @@ export default function useGameData({
         );
     };
 
+    // Воскрешение криптомона
+    const handleReviveCryptomon = async (id) => {
+        try {
+            await executeTransaction(
+                () => reviveCryptomon(id)
+            );
+
+            return true;
+        } catch (err) {
+            setError(
+                err.shortMessage ||
+                err.message ||
+                'Не удалось воскресить криптомона'
+            );
+
+            return false;
+        }
+    };
+
     const player = gameData?.player ?? null;
 
     const canClaimCoins =
@@ -284,6 +312,7 @@ export default function useGameData({
         player,
         monsters: gameData?.monsters ?? [],
         coins: player?.coins ?? null,
+        fruits: player?.fruits ?? null,
         activeTeam: player?.activeTeam ?? null,
         currentVersion: gameData?.currentVersion ?? null,
         blockchainTime: gameData?.blockchainTime ?? null,
@@ -296,6 +325,7 @@ export default function useGameData({
         handleClaimCoins,
         handleSpin,
         handleSaveTeam,
-        handleCompleteEvolution
+        handleCompleteEvolution,
+        handleReviveCryptomon
     };
 }

@@ -13,6 +13,7 @@ import Profile from '../components/Profile'
 import CryptoPon from '../components/CryptoPon'
 import MonsterCollection from '../components/MonsterCollection'
 import Team from '../components/Team'
+import Inventory from '../components/Inventory'
 
 import useGameData from '../hooks/useGameData'
 import useBattleMatchmaking from '../hooks/useBattleMatchmaking'
@@ -140,17 +141,25 @@ function HomePageContent({
                         {displayedTab === 'monsters' && (
                             <MonsterCollection
                                 monsters={game.monsters}
+                                fruits={game.fruits}
                                 isLoading={game.isLoading}
                                 isTransacting={game.isTransacting}
                                 isContractReady={game.isContractReady}
                                 blockchainTime={game.blockchainTime}
                                 onCompleteEvolution={game.handleCompleteEvolution}
+                                onReviveCryptomon={game.handleReviveCryptomon}
                                 error={game.error}
                             />
                         )}
 
                         {displayedTab === 'inventory' && (
-                            <h1>Инвентарь</h1>
+                            <Inventory
+                                coins={game.coins}
+                                fruits={game.fruits}
+                                isLoading={game.isLoading}
+                                isContractReady={game.isContractReady}
+                                error={game.error}
+                            />
                         )}
 
                         {displayedTab === 'fight' && (

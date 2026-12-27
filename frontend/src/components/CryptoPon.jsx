@@ -1,5 +1,8 @@
 import { useState } from 'react';
 
+import moneySprite from '../assets/items/money.png';
+import fruitSprite from '../assets/items/fruit.png';
+
 const SPIN_COST = 2n;
 
 export default function CryptoPon({
@@ -14,6 +17,7 @@ export default function CryptoPon({
     const [pendingAction, setPendingAction] = useState(null);
     const [error, setError] = useState('');
     const [reward, setReward] = useState(null);
+    const [claimReward, setClaimReward] = useState(null);
 
     const isBusy = pendingAction !== null;
 
@@ -38,6 +42,7 @@ export default function CryptoPon({
         setPendingAction('spin');
         setError('');
         setReward(null);
+        setClaimReward(null);
 
         try {
             const result = await onSpin();
@@ -54,11 +59,19 @@ export default function CryptoPon({
 
         setPendingAction('claim');
         setError('');
+        setReward(null);
+        setClaimReward(null);
 
         try {
-            await onClaimCoins();
+            const result = await onClaimCoins();
+
+            setClaimReward(result ?? null);
         } catch (err) {
-            setError(err.message || 'Не удалось получить монеты');
+            setError(
+                err.shortMessage ||
+                err.message ||
+                'Не удалось получить награду'
+            );
         } finally {
             setPendingAction(null);
         }
@@ -69,12 +82,17 @@ export default function CryptoPon({
             <div className="cryptopon-header">
                 <h1>CryptoPon</h1>
 
-                <div className="cryptopon-balance">
-                    <span>Монеты</span>
-                    <strong>
-                        {coins === null ? '—' : coins.toString()}
-                    </strong>
-                </div>
+                    <div className="cryptopon-balance">
+                        <img
+                            className="cryptopon-currency-icon"
+                            src={moneySprite}
+                            alt="Монетка"
+                        />
+
+                        <strong>
+                            {coins === null ? '—' : coins.toString()}
+                        </strong>
+                    </div>
             </div>
 
             <div className={`cryptopon-machine ${
@@ -108,7 +126,15 @@ export default function CryptoPon({
 
             <div className="cryptopon-controls">
                 <span className="cryptopon-cost">
-                    Стоимость: {SPIN_COST.toString()} монеты
+                    Стоимость:
+
+                    <img
+                        className="cryptopon-currency-icon"
+                        src={moneySprite}
+                        alt="Монетка"
+                    />
+
+                    {SPIN_COST.toString()}
                 </span>
 
                 <button
@@ -127,8 +153,8 @@ export default function CryptoPon({
                     onClick={handleClaimCoins}
                 >
                     {pendingAction === 'claim'
-                        ? 'Получение монет...'
-                        : 'Получить монеты'}
+                        ? 'Получение награды...'
+                        : 'Получить награду'}
                 </button>
             </div>
 
@@ -148,6 +174,56 @@ export default function CryptoPon({
                 <p className="cryptopon-error">
                     {error || contractError}
                 </p>
+            )}
+
+            {claimReward && (
+                <div className="cryptopon-reward">
+
+                    <h2>Награда получена!</h2>
+
+                    <div className="cryptopon-claim-rewards">
+
+                        <div className="cryptopon-claim-item">
+
+                            <img
+                                src={moneySprite}
+                                alt="Монетка"
+                            />
+
+                            <strong>
+                                +{claimReward.coins.toString()}
+                            </strong>
+
+                            <span>Монетка</span>
+
+                        </div>
+
+                        <div className="cryptopon-claim-item">
+
+                            <img
+                                src={fruitSprite}
+                                alt="Фрукт"
+                            />
+
+                            <strong>
+                                +{claimReward.fruits.toString()}
+                            </strong>
+
+                            <span>Фрукт</span>
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        className="replace-team"
+                        onClick={() => setClaimReward(null)}
+                    >
+                        Закрыть
+                    </button>
+
+                </div>
             )}
 
             {reward && (

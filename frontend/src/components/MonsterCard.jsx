@@ -9,6 +9,8 @@ import waterIcon from '../assets/water.svg';
 import earthIcon from '../assets/earth.svg';
 import windIcon from '../assets/wind.svg';
 
+import fruitSprite from '../assets/items/fruit.png';
+
 const elements = {
     0: 'Без стихии',
     1: 'Огонь',
@@ -33,17 +35,33 @@ const abilityTypes = [
 export default function MonsterCard({
     cryptomon,
     species,
+    fruits = null,
     blockchainTime = null,
     onCompleteEvolution,
+    onReviveCryptomon,
     disabled = false
 }) {
     const [isExpanded, setIsExpanded] = useState(false);
     const [isCompleting, setIsCompleting] = useState(false);
     const [error, setError] = useState('');
 
+    const [isReviving, setIsReviving] = useState(false);
+    const [isReviveConfirming, setIsReviveConfirming] = useState(false);
+
     const stats = getCryptomonStats(cryptomon, species);
 
     const isDead = isCryptomonDead(cryptomon);
+
+    const hasHealingFruit =
+        fruits !== null &&
+        BigInt(fruits) >= 1n;
+
+    const canRevive =
+        isDead &&
+        hasHealingFruit &&
+        !disabled &&
+        !isReviving &&
+        typeof onReviveCryptomon === 'function';
 
     const visuals = speciesVisuals[
         Number(cryptomon.speciesId)
@@ -73,6 +91,26 @@ export default function MonsterCard({
             );
         } finally {
             setIsCompleting(false);
+        }
+    };
+
+    const handleRevive = async () => {
+        if (!canRevive) return;
+
+        setIsReviving(true);
+        setIsReviveConfirming(false);
+        setError('');
+
+        try {
+            await onReviveCryptomon();
+        } catch (err) {
+            setError(
+                err.shortMessage ||
+                err.message ||
+                'Не удалось воскресить криптомона'
+            );
+        } finally {
+            setIsReviving(false);
         }
     };
 
@@ -129,8 +167,77 @@ export default function MonsterCard({
             </div>
 
             {isDead ? (
-                <div className="monster-dead">
-                    Погиб
+                <div className="monster-dead-section">
+
+                    <div className="monster-dead">
+                        Погиб
+                    </div>
+
+                    {typeof onReviveCryptomon === 'function' && (
+                        <div className="monster-revive">
+
+                            {isReviveConfirming ? (
+                                <>
+                                    <span className="monster-revive-message">
+                                        Потратить 1 фрукт?
+                                    </span>
+
+                                    <div className="monster-revive-actions">
+                                        <button
+                                            type="button"
+                                            className="monster-revive-cancel"
+                                            onClick={() =>
+                                                setIsReviveConfirming(false)
+                                            }
+                                        >
+                                            Отмена
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="replace-team"
+                                            disabled={!canRevive}
+                                            onClick={handleRevive}
+                                        >
+                                            Да
+                                        </button>
+                                    </div>
+                                </>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="replace-team monster-revive-button"
+                                    disabled={!canRevive}
+                                    onClick={() =>
+                                        setIsReviveConfirming(true)
+                                    }
+                                >
+                                    {isReviving ? (
+                                        'Воскрешение...'
+                                    ) : (
+                                        <>
+                                            Воскресить
+                                            <img
+                                                src={fruitSprite}
+                                                alt="Фрукт"
+                                            />
+                                            <span>1</span>
+                                        </>
+                                    )}
+                                </button>
+                            )}
+
+                            <span className="monster-revive-message">
+                                {fruits === null
+                                    ? 'Загрузка фруктов...'
+                                    : hasHealingFruit
+                                        ? `Фруктов в наличии: ${fruits.toString()}`
+                                        : 'Недостаточно фруктов'}
+                            </span>
+
+                        </div>
+                    )}
+
                 </div>
             ) : (
                 <EvolutionStatus

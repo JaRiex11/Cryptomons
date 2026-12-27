@@ -1144,3 +1144,123 @@
     font-weight: 600;
     text-align: center;
 }
+
+/* ==================== Cryptomon Revival ==================== */
+
+.monster-dead-section,
+.monster-revive {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.monster-card .monster-revive-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.monster-revive-button img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.monster-revive-message {
+    color: #c4b6df;
+    font-size: 12px;
+    font-weight: 400;
+    text-align: center;
+}
+
+.monster-revive-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.monster-revive-cancel {
+    padding: 10px;
+
+    background: transparent;
+    border: 1px solid #7040d4;
+    border-radius: 10px;
+
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+.monster-revive-cancel:hover {
+    background: #39304e;
+}
+
+.monster-revive button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==================== CryptoPon Items ==================== */
+
+.cryptopon-currency-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.cryptopon-cost {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cryptopon-cost .cryptopon-currency-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.cryptopon-claim-rewards {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+.cryptopon-claim-item {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 8px;
+    padding: 12px;
+
+    background: #211e30;
+    border: 1px solid #49375f;
+    border-radius: 12px;
+}
+
+.cryptopon-claim-item img {
+    width: 100%;
+    height: 100px;
+
+    object-fit: contain;
+}
+
+.cryptopon-claim-item strong {
+    color: #f2c45c;
+    font-size: 28px;
+}
+
+.cryptopon-claim-item span {
+    color: #c4b6df;
+    font-size: 14px;
+}

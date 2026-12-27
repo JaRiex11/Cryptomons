@@ -2,11 +2,13 @@ import MonsterCard from './MonsterCard';
 
 export default function MonsterCollection({
     monsters = [],
+    fruits = null,
     isLoading = false,
     isTransacting = false,
     isContractReady = false,
     blockchainTime = null,
     onCompleteEvolution,
+    onReviveCryptomon,
     error = '',
 }) {
     return (
@@ -59,15 +61,21 @@ export default function MonsterCollection({
                                 key={monster.id.toString()}
                                 cryptomon={monster.cryptomon}
                                 species={monster.species}
+                                fruits={fruits}
                                 blockchainTime={blockchainTime}
                                 disabled={
-                                    isLoading || isTransacting
+                                    isLoading ||
+                                    isTransacting ||
+                                    !isContractReady
                                 }
                                 onCompleteEvolution={
                                     onCompleteEvolution
-                                        ? () => onCompleteEvolution(
-                                            monster.id
-                                        )
+                                        ? () => onCompleteEvolution(monster.id)
+                                        : undefined
+                                }
+                                onReviveCryptomon={
+                                    onReviveCryptomon
+                                        ? () => onReviveCryptomon(monster.id)
                                         : undefined
                                 }
                             />
