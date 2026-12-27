@@ -68,10 +68,18 @@ contract CryptomonContract {
     event CryptomonExperienceChanged(uint256 indexed cryptomonId, uint256 cryptomonExp);
     event EvolutionStarted(uint256 indexed cryptomonId, uint256 evolutionEndsAt);
     event EvolutionCompleted(uint256 indexed cryptomonId);
+    event CryptomonDied(uint256 indexed cryptomonId);
 
     function setBattleContract(address newBattle) external {
         require(msg.sender == admin, "Not admin");
         battleContract = newBattle;
+    }
+
+    function markDead(uint256 cryptomonId) external {
+        require(msg.sender == battleContract, "Not battle contract");
+        Cryptomon storage mon = cryptomons[cryptomonId];
+        mon.isDead = true;
+        emit CryptomonDied(cryptomonId);
     }
 
     function rewardExp(uint256 cryptomonId, uint256 amount) external {
