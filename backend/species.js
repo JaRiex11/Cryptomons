@@ -14,8 +14,8 @@ export const monsters = [
     element: Element.Earth,
 
     sprites: {
-      base: '/assets/monsters/bush.png',
-      evolved: '/assets/monsters/evolution/bush2.png',
+      base: '../frontend/src/assets/monsters/bush.png',
+      evolved: '../frontend/src/assets/monsters/evolution/bush2.png',
     },
 
     baseHealth: 100,
@@ -55,8 +55,8 @@ export const monsters = [
     element: Element.Fire,
 
     sprites: {
-      base: '/assets/monsters/beam.png',
-      evolved: '/assets/monsters/evolution/beam2.png',
+      base: '../frontend/src/assets/monsters/beam.png',
+      evolved: '../frontend/src/assets/monsters/evolution/beam2.png',
     },
 
     baseHealth: 80,
@@ -96,8 +96,8 @@ export const monsters = [
     element: Element.Air,
 
     sprites: {
-      base: '/assets/monsters/bruh.png',
-      evolved: '/assets/monsters/evolution/bruh2.png',
+      base: '../frontend/src/assets/monsters/bruh.png',
+      evolved: '../frontend/src/assets/monsters/evolution/bruh2.png',
     },
 
     baseHealth: 150,
@@ -137,8 +137,8 @@ export const monsters = [
     element: Element.Fire,
 
     sprites: {
-      base: '/assets/monsters/cat.png',
-      evolved: '/assets/monsters/evolution/cat2.png',
+      base: '../frontend/src/assets/monsters/cat.png',
+      evolved: '../frontend/src/assets/monsters/evolution/cat2.png',
     },
 
     baseHealth: 120,
@@ -178,8 +178,8 @@ export const monsters = [
     element: Element.Water,
 
     sprites: {
-      base: '/assets/monsters/loh.png',
-      evolved: '/assets/monsters/evolution/loh2.png',
+      base: '../frontend/src/assets/monsters/loh.png',
+      evolved: '../frontend/src/assets/monsters/evolution/loh2.png',
     },
 
     baseHealth: 200,
@@ -219,8 +219,8 @@ export const monsters = [
     element: Element.Water,
 
     sprites: {
-      base: '/assets/monsters/octo.png',
-      evolved: '/assets/monsters/evolution/octo2.png',
+      base: '../frontend/src/assets/monsters/octo.png',
+      evolved: '../frontend/src/assets/monsters/evolution/octo2.png',
     },
 
     baseHealth: 150,
@@ -260,8 +260,8 @@ export const monsters = [
     element: Element.Fire,
 
     sprites: {
-      base: '/assets/monsters/wasp.png',
-      evolved: '/assets/monsters/evolution/wasp2.png',
+      base: '../frontend/src/assets/monsters/wasp.png',
+      evolved: '../frontend/src/assets/monsters/evolution/wasp2.png',
     },
 
     baseHealth: 130,
