@@ -1,0 +1,77 @@
+# BattleContract.sol - файл контракта боя
+
+---
+
+enum BattleStatus
+`перечисление состояний боя`
+
+struct Battle `бой`
+- address player1; `игрок1`
+- address player2; `игрок2`
+- uint256[3] team1; `команда1`
+- uint256[3] team2; `команда2`
+- BattleStatus status; `статус боя`
+
+address public waitingPlayer
+`ожидающий игрок`
+
+CryptomonContract public game;
+`контракт Криптомонов`
+
+uint256 nextBattleId;
+`указатель на идентификатор следующего боя`
+
+mapping (uint256 => Battle) battles;
+`каталог боев, идентияикатор боя => бой`
+
+mapping (address => uint256) public playersBattle;
+`каталог игроков в боях, адрес игрока => идентификатор боя`
+
+---
+
+event BattleCreated (uint256 indexed battleId, address indexed player1, address indexed player2);
+`событие начала боя, передает идентификатор боя, адреса игроков`
+
+---
+
+function getBattle(uint256 battleId) external view returns (Battle memory)
+`вспомогательная ф-я получения боя`
+
+function isTeamReady(address pa) internal view returns(bool)
+`ф-я проверка команды игрока на боеспособность`
+
+function joinQueue() external
+`ф-я присоединения игрока к очереди поиска боя`
+
+function leaveQueue() external
+`ф-я покидания игроком очереди поиска боя`
+
+---
+## тесты
+
+function test_eventBattleCreated() internal
+`тест корректности события создания боя`
+
+function test_playerQueued() public 
+`проверка присоединения игрока к очереди`
+
+function test_twoPlayersQueued() public
+`проверка присоединения двух игроков к очереди`
+
+function test_playerQueuedTwice() public
+`проверка на отказ присоединения к очереди одного и того-же игрока дважды`
+
+function test_playerQueuedInBattle() public
+`проверка нна отказ присоединения к очереди игрока который уже в бою`
+
+function test_playerQueuedWithoutTeam() public
+`проверка на отказ присоединения игрока к очереди при отсутствии у него команды`
+
+function test_playerQueuedWhileCryptomonEvolving() public
+`проверка нна отказ  присоединения игрока к очереди пока его Криптомон эволюционирует`
+
+function test_playerQueuedWhenCryptomonIsDead() public
+`проверка на отказ от присоединения игрока к очереди пока его Криптомон его команды мертв`
+
+function test_playerQuitQueue() public
+`приверка на выход игрока из очереди`
