@@ -13,7 +13,8 @@ import {
     claimCoins,
     spin,
     setActiveTeam,
-    completeEvolution
+    completeEvolution,
+    watchEvolutionEvents
 } from '../blockchain/cryptomonService';
 
 export default function useGameData({
@@ -28,6 +29,8 @@ export default function useGameData({
 
     const requestId = useRef(0);
     const transactionPending = useRef(false);
+    const ownedIds = useRef(null);
+    const syncedBlock = useRef(null);
 
     const invalidateRequests = useCallback(() => {
         requestId.current++;
@@ -68,6 +71,8 @@ export default function useGameData({
             };
 
             if (currentRequest === requestId.current) {
+                ownedIds.current = new Set(player.cryptomonIds);
+                syncedBlock.current = block.number;
                 setGameData(data);
             }
 
@@ -85,34 +90,91 @@ export default function useGameData({
         }
     }, [isContractReady, walletAddress]);
 
-    // Загружаем и обновляем данные при появлении новых блоков
+    // Ивенты эволюции и резервная синхронизация по блокам
     useEffect(() => {
         if (!isContractReady) return;
 
-        let isInitialLoad = true;
+        let active = true;
+        let fallbackTimer = null;
+        let pendingBlock = null;
+        ownedIds.current = null;
+        syncedBlock.current = null;
 
-        const unwatch = publicClient.watchBlockNumber({
-            pollingInterval: 1000,
-            emitOnBegin: true,
+        const isSynced = blockNumber =>
+            blockNumber != null &&
+            syncedBlock.current != null &&
+            blockNumber <= syncedBlock.current;
 
-            onBlockNumber: () => {
-                if (transactionPending.current) return;
-
-                refreshGameData(!isInitialLoad);
-                isInitialLoad = false;
-            },
-
-            onError: (err) => {
-                console.error(
-                    'Ошибка отслеживания блокчейна:',
-                    err
-                );
+        const flush = () => {
+            if (fallbackTimer !== null) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
             }
+            const blockNumber = pendingBlock;
+            pendingBlock = null;
+            if (!active || transactionPending.current ||
+                isSynced(blockNumber)) return;
+            refreshGameData(true);
+        };
+
+        const unwatchEvolution = watchEvolutionEvents(
+            logs => {
+                if (!active || transactionPending.current) return;
+
+                const relevant = logs.filter(log =>
+                    !isSynced(log.blockNumber) &&
+                    (ownedIds.current === null ||
+                        ownedIds.current.has(log.args.cryptomonId))
+                );
+                if (relevant.length === 0) return;
+
+                for (const log of relevant) {
+                    if (log.blockNumber != null &&
+                        (pendingBlock === null || log.blockNumber > pendingBlock)) {
+                        pendingBlock = log.blockNumber;
+                    }
+                }
+                // Ивент запускает обновление без ожидания резервного таймера.
+                flush();
+            },
+            err => console.error('Ошибка отслеживания эволюции:', err)
+        );
+
+        const unwatchBlock = publicClient.watchBlockNumber({
+            pollingInterval: 1000,
+            emitOnBegin: false,
+            onBlockNumber: blockNumber => {
+                if (!active || transactionPending.current ||
+                    isSynced(blockNumber)) return;
+                pendingBlock = blockNumber;
+                // Даём подписке на ивенты возможность обновить данные первой.
+                if (fallbackTimer === null) {
+                    fallbackTimer = setTimeout(flush, 1100);
+                }
+            },
+            onError: err => console.error(
+                'Ошибка отслеживания блокчейна:', err
+            )
         });
 
-        return () => {
-            unwatch();
-            invalidateRequests();
+    const initialLoadTimer = setTimeout(() => {
+        if (active) {
+            refreshGameData();
+        }
+    }, 0);
+
+    return () => {
+        active = false;
+
+        clearTimeout(initialLoadTimer);
+
+        if (fallbackTimer !== null) {
+            clearTimeout(fallbackTimer);
+        }
+
+        unwatchEvolution();
+        unwatchBlock();
+        invalidateRequests();
         };
     }, [isContractReady, refreshGameData, invalidateRequests]);
 

@@ -1,4 +1,7 @@
 import { readContract, writeContract } from './contract';
+import { publicClient } from './clients';
+import { CONTRACT_ADDRESS } from './network';
+import cryptomonAbi from './cryptomonAbi.json';
 
 // Получение данных игрока
 export async function getPlayer(address) {
@@ -80,4 +83,18 @@ export async function completeEvolution(id) {
     return writeContract('completeEvolution', [
         BigInt(id)
     ]);
+}
+
+// Подписка на начало и завершение эволюции
+export function watchEvolutionEvents(onLogs, onError) {
+    return publicClient.watchContractEvent({
+        address: CONTRACT_ADDRESS,
+        abi: cryptomonAbi.filter(item =>
+            item.type === 'event' &&
+            ['EvolutionStarted', 'EvolutionCompleted'].includes(item.name)
+        ),
+        pollingInterval: 1000,
+        onLogs,
+        onError
+    });
 }
