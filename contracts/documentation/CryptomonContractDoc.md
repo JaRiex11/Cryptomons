@@ -117,6 +117,18 @@ function getSpecies(uint8 id) external view returns(Species memory)
 function getCryptomon(uint256 id) external view returns (Cryptomon memory)
 `ф-я получения Криптомона из каталога, принимает идентификатор, возвращает Криптомона с этим идентификатором из каталога. ! функция может быть использована только для просмотра данных`
 
+function getMaxHealth(uint256 cryptomonId) public view returns(uint256)
+`получение максимального запаса здоровья`
+
+function getMaxEnergy(uint256 cryptomonId) public view returns(uint256)
+`ф-я рассчета максимального запаса энергии `
+
+function getAbilityDamage(uint256 cryptomonId, uint256 number) public view returns(uint256)
+`ф-я рассчета урона способности  `
+
+function getAbilityEnergyCost(uint256 cryptomonId, uint256 number) public view returns(uint256)
+`ф-я рассчета затрат энергии способности`
+
 function pullCryptomon(uint8 speciesId) external
 `ф-я обработки выкрученного Криптомона. если он не является повторкой - добавляет в общий списко и присваивает игроку, иначе - начисляет опыт монстру игрока такого же вида.есть проверка на существование "выкрученного" вида. ф-я может быть вызвана извне любым`
 
@@ -272,3 +284,9 @@ function test_cryptomonNotEvolving() public
 
 function test_evolutionNotFinished() public
 `проверка на отказ окончания эволюции если эволюция не окончена`
+
+function test_healthAndEnergyIncrease() public
+`проверка корректности прибавки к показателям Криптомона после повышения уровня`
+
+function test_abilityStatsIncrease() public
+`проверка корректности прибавки к показателям способностей после повышения уровня Криптомона`

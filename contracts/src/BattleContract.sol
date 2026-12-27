@@ -14,6 +14,11 @@ contract BattleContract {
         address player2;
         uint256[3] team1;
         uint256[3] team2;
+        uint256[3] health1;
+        uint256[3] health2;
+        uint256[3] energy1;
+        uint256[3] energy2;
+        uint256 round;
         BattleStatus status;
     }
 
@@ -59,13 +64,19 @@ contract BattleContract {
             waitingPlayer = pa;
         } else {
             nextBattleId++;
-            battles[nextBattleId] = Battle(
-                waitingPlayer,
-                pa,
-                game.getPlayer(waitingPlayer).activeTeam,
-                game.getPlayer(pa).activeTeam,
-                BattleStatus.Active
-            );
+            Battle storage b = battles[nextBattleId];
+            b.player1 = waitingPlayer;
+            b.player2 = pa;
+            b.team1 = game.getPlayer(waitingPlayer).activeTeam;
+            b.team2 = game.getPlayer(pa).activeTeam;
+            for (uint256 i = 0; i < 3; i++) {
+                b.health1[i] = game.getMaxHealth(b.team1[i]);
+                b.health2[i] = game.getMaxHealth(b.team2[i]);
+                b.energy1[i] = game.getMaxEnergy(b.team1[i]);
+                b.energy2[i] = game.getMaxEnergy(b.team2[i]);
+            }
+            b.round = 1;
+            b.status = BattleStatus.Active;
             playersBattle[waitingPlayer] = nextBattleId;
             playersBattle[pa] = nextBattleId;
             emit BattleCreated(nextBattleId, waitingPlayer, pa);
