@@ -126,6 +126,7 @@ function HomePageContent({
                                 isConnecting={isConnecting}
                                 walletError={walletError}
                                 onConnect={onConnect}
+                                currentVersion={game.currentVersion}
                             />
                         )}
                     </>

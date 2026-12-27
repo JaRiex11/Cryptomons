@@ -4,6 +4,7 @@ import { parseEventLogs } from 'viem';
 import { CHAIN_ID } from '../blockchain/network';
 import cryptomonAbi from '../blockchain/cryptomonAbi.json';
 import { speciesVisuals } from '../data/speciesVisuals';
+import { publicClient } from '../blockchain/clients';
 
 import {
     getPlayer,
@@ -32,12 +33,15 @@ export default function useGameData({
         !!walletAddress &&
         chainId === CHAIN_ID;
 
-    const refreshGameData = useCallback(async () => {
+    const refreshGameData = useCallback(async (silent = false) => {
         if (!isContractReady) return null;
 
         const currentRequest = ++requestId.current;
 
-        setIsLoading(true);
+        if (!silent) {
+            setIsLoading(true);
+        }
+
         setError('');
 
         try {
@@ -80,6 +84,33 @@ export default function useGameData({
             requestId.current++;
         };
     }, [refreshGameData]);
+
+    // Автоматическое обновление данных при появлении нового блока
+    useEffect(() => {
+        if (!isContractReady) return;
+
+        const unwatch = publicClient.watchBlockNumber({
+            pollingInterval: 1000,
+            emitOnBegin: true,
+
+            onBlockNumber: () => {
+                if (transactionPending.current) return;
+
+                refreshGameData(true);
+            },
+
+            onError: (err) => {
+                console.error(
+                    'Ошибка отслеживания блокчейна:',
+                    err
+                );
+            }
+        });
+
+        return () => {
+            unwatch();
+        };
+    }, [isContractReady, refreshGameData]);
 
     // Выполнение игровой транзакции
     const executeTransaction = async (action) => {
