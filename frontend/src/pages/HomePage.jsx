@@ -9,6 +9,9 @@ import fightIcon from '../assets/fight.svg'
 import teamIcon from '../assets/team.svg'
 
 import Profile from '../components/Profile'
+import CryptoPon from '../components/CryptoPon'
+import MonsterCollection from '../components/MonsterCollection';
+import Team from '../components/Team';
 
 function HomePage({
       isWalletConnected,
@@ -50,24 +53,12 @@ function HomePage({
         <h1>Подключите кошелёк в профиле</h1>
       ) : (
         <>
-          {activeTab === 'team' && (
-            <div className="team-content">
-              <h1>Активная команда</h1>
-              <div className="team-slots">
-                {[1, 2, 3].map((slot) => (
-                  <div className="team-member" key={slot}>
-                    <div className="team-slot"></div>
-                    <button className="replace-team">Заменить</button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          {activeTab === 'team' && <Team />}
 
-        {activeTab === 'monsters' && <h1>Монстры</h1>}
+        {activeTab === 'monsters' && <MonsterCollection />}
         {activeTab === 'inventory' && <h1>Инвентарь</h1>}
         {activeTab === 'fight' && <h1>Бой</h1>}
-        {activeTab === 'cryptopon' && <h1>CryptoPon</h1>}
+        {activeTab === 'cryptopon' && <CryptoPon />}
         {activeTab === 'history' && <h1>История матчей</h1>}
         {activeTab === 'profile' && (
           <Profile
