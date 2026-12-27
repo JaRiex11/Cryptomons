@@ -10,71 +10,129 @@ import teamIcon from '../assets/team.svg'
 
 import Profile from '../components/Profile'
 import CryptoPon from '../components/CryptoPon'
-import MonsterCollection from '../components/MonsterCollection';
-import Team from '../components/Team';
+import MonsterCollection from '../components/MonsterCollection'
+import Team from '../components/Team'
 
-function HomePage({
-      isWalletConnected,
-      walletAddress,
-      chainId,
-      isConnecting,
-      walletError,
-      onConnect,
-    }) {
-  const [activeTab, setActiveTab] = useState('team')
+import useGameData from '../hooks/useGameData'
 
-  const tabs = [
-    { id: 'team', title: 'Активная команда', icon: teamIcon },
-    { id: 'monsters', title: 'Монстры', icon: monsterIcon },
-    { id: 'inventory', title: 'Инвентарь', icon: inventoryIcon },
-    { id: 'fight', title: 'Бой', icon: fightIcon },
-    { id: 'cryptopon', title: 'CryptoPon', icon: cryptoponIcon },
-    { id: 'history', title: 'История матчей', icon: historyIcon },
-    { id: 'profile', title: 'Профиль', icon: walletIcon },
-  ]
+function HomePage(props) {
+    return (
+        <HomePageContent
+            key={`${props.walletAddress}-${props.chainId}`}
+            {...props}
+        />
+    )
+}
 
-  return (
-    <main className="profile-page">
-      <nav className="tabs">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            className={`tab-button ${activeTab === tab.id ? 'active' : ''}`}
-            onClick={() => setActiveTab(tab.id)}
-            title={tab.title}
-          >
-            <img src={tab.icon} alt="" />
-          </button>
-        ))}
-      </nav>
+function HomePageContent({
+    isWalletConnected,
+    walletAddress,
+    chainId,
+    isConnecting,
+    walletError,
+    onConnect,
+}) {
+    const [activeTab, setActiveTab] = useState('team')
 
-    <section className="tab-content">
-      {!isWalletConnected && activeTab !== 'profile' ? (
-        <h1>Подключите кошелёк в профиле</h1>
-      ) : (
-        <>
-          {activeTab === 'team' && <Team />}
+    const game = useGameData({
+        isWalletConnected,
+        walletAddress,
+        chainId
+    })
 
-        {activeTab === 'monsters' && <MonsterCollection />}
-        {activeTab === 'inventory' && <h1>Инвентарь</h1>}
-        {activeTab === 'fight' && <h1>Бой</h1>}
-        {activeTab === 'cryptopon' && <CryptoPon />}
-        {activeTab === 'history' && <h1>История матчей</h1>}
-        {activeTab === 'profile' && (
-          <Profile
-            isWalletConnected={isWalletConnected}
-            walletAddress={walletAddress}
-            chainId={chainId}
-            isConnecting={isConnecting}
-            walletError={walletError}
-            onConnect={onConnect}
-          />
-        )}
-      </>
-      )}
-      </section>
-    </main>
-  )
+    const isBusy = game.isLoading || game.isTransacting
+
+    const tabs = [
+        { id: 'team', title: 'Активная команда', icon: teamIcon },
+        { id: 'monsters', title: 'Монстры', icon: monsterIcon },
+        { id: 'inventory', title: 'Инвентарь', icon: inventoryIcon },
+        { id: 'fight', title: 'Бой', icon: fightIcon },
+        { id: 'cryptopon', title: 'CryptoPon', icon: cryptoponIcon },
+        { id: 'history', title: 'История матчей', icon: historyIcon },
+        { id: 'profile', title: 'Профиль', icon: walletIcon },
+    ]
+
+    return (
+        <main className="profile-page">
+            <nav className="tabs">
+                {tabs.map(tab => (
+                    <button
+                        key={tab.id}
+                        className={`tab-button ${
+                            activeTab === tab.id ? 'active' : ''
+                        }`}
+                        onClick={() => setActiveTab(tab.id)}
+                        title={tab.title}
+                        disabled={game.isTransacting}
+                    >
+                        <img src={tab.icon} alt="" />
+                    </button>
+                ))}
+            </nav>
+
+            <section className="tab-content">
+                {!isWalletConnected && activeTab !== 'profile' ? (
+                    <h1>Подключите кошелёк в профиле</h1>
+                ) : (
+                    <>
+                        {activeTab === 'team' && (
+                            <Team
+                                monsters={game.monsters}
+                                activeTeam={game.activeTeam}
+                                isContractReady={game.isContractReady}
+                                isLoading={isBusy}
+                                onSaveTeam={game.handleSaveTeam}
+                            />
+                        )}
+
+                        {activeTab === 'monsters' && (
+                            <MonsterCollection
+                                monsters={game.monsters}
+                                isLoading={isBusy}
+                                isContractReady={game.isContractReady}
+                                error={game.error}
+                            />
+                        )}
+
+                        {activeTab === 'inventory' && (
+                            <h1>Инвентарь</h1>
+                        )}
+
+                        {activeTab === 'fight' && (
+                            <h1>Бой</h1>
+                        )}
+
+                        {activeTab === 'cryptopon' && (
+                            <CryptoPon
+                                coins={game.coins}
+                                canClaimCoins={game.canClaimCoins}
+                                isLoading={isBusy}
+                                isContractReady={game.isContractReady}
+                                contractError={game.error}
+                                onClaimCoins={game.handleClaimCoins}
+                                onSpin={game.handleSpin}
+                            />
+                        )}
+
+                        {activeTab === 'history' && (
+                            <h1>История матчей</h1>
+                        )}
+
+                        {activeTab === 'profile' && (
+                            <Profile
+                                isWalletConnected={isWalletConnected}
+                                walletAddress={walletAddress}
+                                chainId={chainId}
+                                isConnecting={isConnecting}
+                                walletError={walletError}
+                                onConnect={onConnect}
+                            />
+                        )}
+                    </>
+                )}
+            </section>
+        </main>
+    )
 }
 
 export default HomePage
