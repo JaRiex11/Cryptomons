@@ -32,6 +32,9 @@ mapping (address => uint256) public playersBattle;
 event BattleCreated (uint256 indexed battleId, address indexed player1, address indexed player2);
 `событие начала боя, передает идентификатор боя, адреса игроков`
 
+event ActionsSubmitted(uint256 indexed battleId, address indexed player);
+`событие подтверждения действий игрока, отправляет иденнтификатор боя и игрока`
+
 ---
 
 function getBattle(uint256 battleId) external view returns (Battle memory)
@@ -45,6 +48,12 @@ function joinQueue() external
 
 function leaveQueue() external
 `ф-я покидания игроком очереди поиска боя`
+
+function areActionsCorrect(uint256[3] memory team, uint256[3] memory energy, uint256[3] memory health,uint256[3] memory eHealth, Action[3] memory actions) internal view
+`ф-я проверка корректности боевых действий игрока`
+
+function submitActions(Action[3] memory actions) external 
+`ф-я подтверждения боевых действий`
 
 ---
 ## тесты
@@ -75,3 +84,18 @@ function test_playerQueuedWhenCryptomonIsDead() public
 
 function test_playerQuitQueue() public
 `приверка на выход игрока из очереди`
+
+function test_successfulBattleStart() public
+`проверка корректного начала боя`
+
+function test_actionSubmittedTwice() public
+`проверка отказа при попытке подтвердить ход дважды`
+
+function test_invalidTarget() public
+`поверка отказа подтверждения действий с некорректной целью`
+
+function test_invalidAbility() public
+`поверка отказа подтверждения действий с некорректной атакой`
+
+function test_ultNoNo() public
+`проверка отказа использования ульты если Криптомон еще не эволюционировал`

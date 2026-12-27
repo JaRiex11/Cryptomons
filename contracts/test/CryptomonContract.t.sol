@@ -69,9 +69,9 @@ contract CryptomonContractTest is Test {
 
     function makeKit() internal pure returns (CryptomonContract.Ability[3] memory) {
         CryptomonContract.Ability[3] memory kit;
-        kit[0] = CryptomonContract.Ability("hit1", 20, 0, 0, 0);
-        kit[1] = CryptomonContract.Ability("hit2", 40, 0, 4, 0);
-        kit[2] = CryptomonContract.Ability("hit3", 80, 0, 10, 0);
+        kit[0] = CryptomonContract.Ability("hit1", 20, 3, 1, 1);
+        kit[1] = CryptomonContract.Ability("hit2", 40, 3, 4, 1);
+        kit[2] = CryptomonContract.Ability("hit3", 80, 3, 10, 1);
         return kit;
     }
 
@@ -544,6 +544,30 @@ contract CryptomonContractTest is Test {
         vm.prank(player);
         vm.expectRevert("Evolution not finished");
         game.completeEvolution(1);
+    }
+
+    function test_healthAndEnergyIncrease() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        vm.prank(player);
+        game.giveExp(1, 100);
+        uint256 mon = game.getPlayer(player).cryptomonIds[0];
+        assertEq(game.getMaxHealth(mon), 102);
+        assertEq(game.getMaxEnergy(mon), 101);
+    }
+
+    function test_abilityStatsIncrease() public {
+        address player = address(0xBEEF);
+        makeSpecies("first");
+        vm.prank(player);
+        game.giveCryptomon(1);
+        vm.prank(player);
+        game.giveExp(1, 100);
+        uint256 mon = game.getPlayer(player).cryptomonIds[0];
+        assertEq(game.getAbilityDamage(mon, 0), 23);
+        assertEq(game.getAbilityEnergyCost(mon, 0), 2);
     }
 }
 

@@ -120,6 +120,38 @@ contract CryptomonContract {
         return cryptomons[id];
     }
 
+    function getMaxHealth(uint256 cryptomonId) public view returns (uint256) {
+        Cryptomon storage mon = cryptomons[cryptomonId];
+        Species storage monSpecies = species[mon.speciesId];
+        uint256 lvl = getLevel(mon.exp);
+        return monSpecies.baseHealth + monSpecies.baseHealthStep * (lvl - 1);
+    }
+
+    function getMaxEnergy(uint256 cryptomonId) public view returns (uint256) {
+        Cryptomon storage mon = cryptomons[cryptomonId];
+        Species storage monSpecies = species[mon.speciesId];
+        uint256 lvl = getLevel(mon.exp);
+        return monSpecies.baseEnergy + monSpecies.baseEnergyStep * (lvl - 1);
+    }
+
+    function getAbilityDamage(uint256 cryptomonId, uint256 number) public view returns (uint256) {
+        require(number < 3, "Invalid ability number");
+        Cryptomon storage mon = cryptomons[cryptomonId];
+        Species storage monSpecies = species[mon.speciesId];
+        uint256 lvl = getLevel(mon.exp);
+        Ability storage ability = monSpecies.abilityKit[number];
+        return ability.baseDamage + ability.baseDamageStep * (lvl - 1);
+    }
+
+    function getAbilityEnergyCost(uint256 cryptomonId, uint256 number) public view returns (uint256) {
+        require(number < 3, "Invalid ability number");
+        Cryptomon storage mon = cryptomons[cryptomonId];
+        Species storage monSpecies = species[mon.speciesId];
+        uint256 lvl = getLevel(mon.exp);
+        Ability storage ability = monSpecies.abilityKit[number];
+        return ability.energyCost + ability.energyCostStep * (lvl - 1);
+    }
+
     function pullCryptomon(uint8 speciesId) internal {
         require(speciesId != 0 && speciesId <= nextSpeciesId, "No such species");
         uint256 id = ownedCryptomons[msg.sender][speciesId];

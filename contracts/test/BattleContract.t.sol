@@ -25,6 +25,20 @@ contract BattleContractTest is Test {
         game.addSpecies(aName, GameRules.Element.Fire, 100, 100, 2, 1, makeKit());
     }
 
+    function startBattle() internal {
+        prepareTwoPlayers();
+        join(ALICE);
+        join(BOB);
+    }
+
+    function makeActions(uint256 ability, uint256 target) internal pure returns (BattleContract.Action[3] memory) {
+        BattleContract.Action[3] memory actions;
+        for (uint256 i = 0; i < 3; i++) {
+            actions[i] = BattleContract.Action(ability, target);
+        }
+        return actions;
+    }
+
     function setUp() public {
         game = new CryptomonHarness();
         battle = new BattleContract(address(game));
@@ -134,5 +148,44 @@ contract BattleContractTest is Test {
         vm.prank(player);
         battle.leaveQueue();
         assertEq(battle.waitingPlayer(), address(0));
+    }
+
+    function test_successfulBattleStart() public {
+        startBattle();
+        vm.prank(ALICE);
+        battle.submitActions(makeActions(0, 0));
+        BattleContract.Battle memory btl = battle.getBattle(1);
+        assertTrue(btl.submitted1);
+        assertFalse(btl.submitted2);
+    }
+
+    function test_actionSubmittedTwice() public {
+        startBattle();
+        vm.prank(ALICE);
+        battle.submitActions(makeActions(0, 0));
+        vm.prank(ALICE);
+        vm.expectRevert("Action already submitted");
+        battle.submitActions(makeActions(0, 0));
+    }
+
+    function test_invalidTarget() public {
+        startBattle();
+        vm.prank(ALICE);
+        vm.expectRevert("Invalid target");
+        battle.submitActions(makeActions(0, 3));
+    }
+
+    function test_invalidAbility() public {
+        startBattle();
+        vm.prank(ALICE);
+        vm.expectRevert("Invalid ability");
+        battle.submitActions(makeActions(3, 0));
+    }
+
+    function test_ultNoNo() public {
+        startBattle();
+        vm.prank(ALICE);
+        vm.expectRevert("Ult not available on evolution stage 1");
+        battle.submitActions(makeActions(2, 0));
     }
 }
