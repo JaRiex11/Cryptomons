@@ -379,3 +379,607 @@
   background: linear-gradient(135deg, #9560ec, #7549d9);
   transform: translateY(-2px);
 }
+
+/* ==================== CryptoPon ==================== */
+
+.cryptopon-content {
+    width: 100%;
+    max-width: 900px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    overflow-y: auto;
+    padding-bottom: 24px;
+}
+
+.cryptopon-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cryptopon-header h1 {
+    margin: 0;
+}
+
+.cryptopon-balance,
+.monster-collection-count {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    background: #29243b;
+    border: 1px solid #7040d4;
+    border-radius: 12px;
+}
+
+.cryptopon-balance strong,
+.monster-collection-count strong {
+    font-size: 24px;
+    color: #f2c45c;
+}
+
+/* Machine */
+
+.cryptopon-machine {
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.cryptopon-machine-top {
+    width: 100%;
+    padding: 10px;
+    background: #7040d4;
+    border-radius: 6px 6px 0 0;
+    text-align: center;
+    font-weight: bold;
+}
+
+.cryptopon-machine-glass {
+    position: relative;
+    width: 220px;
+    height: 170px;
+    background: #29243b;
+    border: 3px solid #7040d4;
+    overflow: hidden;
+}
+
+/* Capsules */
+
+.cryptopon-capsules {
+    position: absolute;
+    inset: 0;
+}
+
+.cryptopon-capsule {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: #7952bb;
+    border: 2px solid #a080d0;
+    border-radius: 50%;
+}
+
+.cryptopon-capsule:nth-child(1) {
+    bottom: 5px;
+    left: 20px;
+}
+
+.cryptopon-capsule:nth-child(2) {
+    bottom: 5px;
+    left: 82px;
+}
+
+.cryptopon-capsule:nth-child(3) {
+    bottom: 5px;
+    right: 20px;
+}
+
+.cryptopon-capsule:nth-child(4) {
+    bottom: 50px;
+    left: 50px;
+}
+
+.cryptopon-capsule:nth-child(5) {
+    bottom: 50px;
+    right: 50px;
+}
+
+.cryptopon-capsule:nth-child(6) {
+    bottom: 95px;
+    left: 82px;
+}
+
+.cryptopon-capsule:nth-child(7) {
+    bottom: 95px;
+    left: 25px;
+}
+
+/* Machine body */
+
+.cryptopon-machine-body {
+    position: relative;
+    width: 100%;
+    height: 120px;
+    background: #7040d4;
+    border-radius: 0 0 6px 6px;
+}
+
+.cryptopon-coin-slot {
+    position: absolute;
+    top: 25px;
+    left: 30px;
+    width: 50px;
+    height: 10px;
+    background: #29243b;
+    border-radius: 2px;
+}
+
+.cryptopon-handle {
+    position: absolute;
+    top: 15px;
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: #29243b;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cryptopon-handle-grip {
+    width: 12px;
+    height: 36px;
+    background: #a080d0;
+    border-radius: 2px;
+}
+
+.cryptopon-output {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 30px;
+    background: #29243b;
+    border-radius: 4px;
+}
+
+/* Controls */
+
+.cryptopon-controls {
+    width: 260px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+}
+
+.cryptopon-cost {
+    color: #c4b6df;
+    font-size: 15px;
+}
+
+.cryptopon-claim-button {
+    padding: 12px 20px;
+    background: transparent;
+    border: 1px solid #7040d4;
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.cryptopon-controls button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.cryptopon-status {
+    margin: 0;
+    color: #a49ab8;
+    font-size: 14px;
+    text-align: center;
+}
+
+.cryptopon-error {
+    color: #ff7474;
+    text-align: center;
+}
+
+/* Reward */
+
+.cryptopon-reward {
+    width: 100%;
+    max-width: 340px;
+    padding: 24px;
+    background: #29243b;
+    border: 2px solid #7040d4;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.cryptopon-reward img {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+}
+
+.cryptopon-reward h2,
+.cryptopon-reward h3 {
+    margin: 0;
+    text-align: center;
+}
+
+/* CryptoPon Animation */
+
+.cryptopon-machine.spinning .cryptopon-handle-grip {
+    animation: rotateHandle 1s linear infinite;
+}
+
+.cryptopon-machine.spinning .cryptopon-capsule {
+    animation: shakeCapsule 0.4s ease-in-out infinite;
+}
+
+.cryptopon-machine.spinning .cryptopon-capsule:nth-child(even) {
+    animation-delay: 0.2s;
+}
+
+@keyframes rotateHandle {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes shakeCapsule {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+/* ==================== Monster Collection ==================== */
+
+.monster-collection {
+    width: 100%;
+    max-width: 1100px;
+    height: 100%;
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+
+.monster-collection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.monster-collection-header h1 {
+    margin: 0;
+}
+
+.monster-collection-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(220px, 1fr)
+    );
+    align-items: start;
+    gap: 20px;
+}
+
+.monster-collection-message {
+    text-align: center;
+    color: #a49ab8;
+    margin-top: 50px;
+}
+
+.monster-collection-error {
+    color: #ff7474;
+    text-align: center;
+}
+
+/* ==================== Monster Card ==================== */
+
+.monster-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 15px;
+    background: #29243b;
+    border: 1px solid #7040d4;
+    border-radius: 10px;
+}
+
+.monster-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.monster-card-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.monster-level {
+    color: #c4b6df;
+    white-space: nowrap;
+}
+
+.monster-image {
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #211e30;
+    border-radius: 8px;
+}
+
+.monster-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 10px;
+}
+
+.monster-element {
+    text-align: center;
+    color: #c4b6df;
+}
+
+.monster-stats {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.monster-exp {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.monster-exp-bar {
+    width: 100%;
+    height: 8px;
+    background: #15151f;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.monster-exp-fill {
+    height: 100%;
+    background: #8247e5;
+}
+
+.monster-card .replace-team {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.monster-dead {
+    color: #ff7474;
+    text-align: center;
+}
+
+/* Monster Details */
+
+.monster-details {
+    border-top: 1px solid #7040d4;
+    padding-top: 10px;
+}
+
+.monster-details p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+.monster-details h4 {
+    margin: 15px 0 10px;
+}
+
+.monster-ability {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: #211e30;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.monster-ability span {
+    color: #c4b6df;
+}
+
+/* ==================== Team ==================== */
+
+.team-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(15px, 3vh, 35px);
+    overflow-y: auto;
+    padding-bottom: 20px;
+}
+
+.team-content h1 {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(32px, 3.2vw, 50px);
+}
+
+.team-slots {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: clamp(15px, 2vw, 30px);
+}
+
+.team-member {
+    width: 25vw;
+    max-width: 400px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.team-slot {
+    width: 100%;
+    height: clamp(220px, 48vh, 520px);
+    background: #29243b;
+    border: 2px solid #7040d4;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    gap: 15px;
+}
+
+.team-slot h3 {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(18px, 1.5vw, 26px);
+}
+
+.team-slot img {
+    width: 100%;
+    height: 70%;
+    min-height: 0;
+    object-fit: contain;
+}
+
+.team-slot-empty {
+    text-align: center;
+    color: #a49ab8;
+}
+
+.team-slot-empty span {
+    font-size: clamp(50px, 5vw, 80px);
+    color: #7040d4;
+}
+
+.team-slot-empty p {
+    margin: 10px 0 0;
+    font-size: clamp(14px, 1.2vw, 20px);
+}
+
+.team-save-button {
+    margin-top: 10px;
+}
+
+.team-status {
+    margin: 0;
+    color: #a49ab8;
+    text-align: center;
+    font-size: 14px;
+}
+
+.team-error {
+    color: #ff7474;
+    text-align: center;
+}
+
+.team-content button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==================== Monster Selection ==================== */
+
+.monster-selection-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.monster-selection-modal {
+    width: 100%;
+    max-width: 850px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 25px;
+    background: #29243b;
+    border: 1px solid #7040d4;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.monster-selection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.monster-selection-header h2 {
+    margin: 0;
+}
+
+.monster-selection-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.monster-selection-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(200px, 1fr)
+    );
+    gap: 15px;
+    align-items: start;
+}
+
+.monster-selection-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.monster-selection-empty {
+    text-align: center;
+    color: #a49ab8;
+    padding: 30px 0;
+}
