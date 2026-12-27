@@ -3,7 +3,10 @@ import MonsterCard from './MonsterCard';
 export default function MonsterCollection({
     monsters = [],
     isLoading = false,
+    isTransacting = false,
     isContractReady = false,
+    blockchainTime = null,
+    onCompleteEvolution,
     error = '',
 }) {
     return (
@@ -16,7 +19,9 @@ export default function MonsterCollection({
                     <span>Количество</span>
 
                     <strong>
-                        {isContractReady && !isLoading && !error
+                        {isContractReady &&
+                        (!isLoading || monsters.length > 0) &&
+                        (!error || monsters.length > 0)
                             ? monsters.length
                             : '—'}
                     </strong>
@@ -27,11 +32,11 @@ export default function MonsterCollection({
                 <p className="monster-collection-message">
                     Игровой контракт пока недоступен
                 </p>
-            ) : isLoading ? (
+            ) : isLoading && monsters.length === 0 ? (
                 <p className="monster-collection-message">
                     Загрузка коллекции...
                 </p>
-            ) : error ? (
+            ) : error && monsters.length === 0 ? (
                 <p className="monster-collection-error">
                     {error}
                 </p>
@@ -41,15 +46,34 @@ export default function MonsterCollection({
                     Получить их можно в CryptoPon.
                 </p>
             ) : (
-                <div className="monster-collection-grid">
-                    {monsters.map(monster => (
-                        <MonsterCard
-                            key={monster.id.toString()}
-                            cryptomon={monster.cryptomon}
-                            species={monster.species}
-                        />
-                    ))}
-                </div>
+                <>
+                    {error && (
+                        <p className="monster-collection-error">
+                            {error}
+                        </p>
+                    )}
+
+                    <div className="monster-collection-grid">
+                        {monsters.map(monster => (
+                            <MonsterCard
+                                key={monster.id.toString()}
+                                cryptomon={monster.cryptomon}
+                                species={monster.species}
+                                blockchainTime={blockchainTime}
+                                disabled={
+                                    isLoading || isTransacting
+                                }
+                                onCompleteEvolution={
+                                    onCompleteEvolution
+                                        ? () => onCompleteEvolution(
+                                            monster.id
+                                        )
+                                        : undefined
+                                }
+                            />
+                        ))}
+                    </div>
+                </>
             )}
 
         </div>

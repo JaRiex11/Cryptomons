@@ -88,8 +88,11 @@ function HomePageContent({
                         {activeTab === 'monsters' && (
                             <MonsterCollection
                                 monsters={game.monsters}
-                                isLoading={isBusy}
+                                isLoading={game.isLoading}
+                                isTransacting={game.isTransacting}
                                 isContractReady={game.isContractReady}
+                                blockchainTime={game.blockchainTime}
+                                onCompleteEvolution={game.handleCompleteEvolution}
                                 error={game.error}
                             />
                         )}

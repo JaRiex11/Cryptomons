@@ -1,4 +1,5 @@
 import { speciesVisuals } from '../data/speciesVisuals';
+import { getLevel } from '../utils/cryptomonStats';
 
 export default function TeamSlot({
     monster,
@@ -23,7 +24,7 @@ export default function TeamSlot({
         : visuals?.sprites.base;
 
     const level = cryptomon
-        ? BigInt(cryptomon.exp) / 100n + 1n
+        ? getLevel(cryptomon.exp)
         : null;
 
     return (

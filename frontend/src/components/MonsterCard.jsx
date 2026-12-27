@@ -1,44 +1,97 @@
 import { useState } from 'react';
 import { speciesVisuals } from '../data/speciesVisuals';
+import { getCryptomonStats } from '../utils/cryptomonStats';
+import EvolutionStatus from './EvolutionStatus';
+
+import fireIcon from '../assets/fire.svg';
+import waterIcon from '../assets/water.svg';
+import earthIcon from '../assets/earth.svg';
+import windIcon from '../assets/wind.svg';
 
 const elements = {
     0: 'Без стихии',
     1: 'Огонь',
     2: 'Воздух',
     3: 'Земля',
-    4: 'Вода',
+    4: 'Вода'
 };
 
-const EXP_PER_LEVEL = 100n;
+const elementIcons = {
+    1: fireIcon,
+    2: windIcon,
+    3: earthIcon,
+    4: waterIcon
+};
 
-export default function MonsterCard({ cryptomon, species }) {
+const abilityTypes = [
+    'Базовая атака',
+    'Стихийная атака',
+    'Ультимативная способность'
+];
+
+export default function MonsterCard({
+    cryptomon,
+    species,
+    blockchainTime = null,
+    onCompleteEvolution,
+    disabled = false
+}) {
     const [isExpanded, setIsExpanded] = useState(false);
+    const [isCompleting, setIsCompleting] = useState(false);
+    const [error, setError] = useState('');
 
-    const speciesId = Number(cryptomon.speciesId);
-    const visuals = speciesVisuals[speciesId];
+    const stats = getCryptomonStats(cryptomon, species);
 
-    const isEvolved = Number(cryptomon.evolutionStage) >= 2;
+    const visuals = speciesVisuals[
+        Number(cryptomon.speciesId)
+    ];
 
-    const name = isEvolved
+    const name = stats.isEvolved
         ? visuals?.evolvedName || species.name
         : species.name;
 
-    const sprite = isEvolved
-        ? visuals?.sprites.evolved
-        : visuals?.sprites.base;
+    const sprite = stats.isEvolved
+        ? visuals?.sprites?.evolved
+        : visuals?.sprites?.base;
 
-    const exp = BigInt(cryptomon.exp);
-    const level = exp / EXP_PER_LEVEL + 1n;
-    const currentExp = exp % EXP_PER_LEVEL;
+    const handleCompleteEvolution = async () => {
+        if (!onCompleteEvolution || isCompleting) return;
+
+        setIsCompleting(true);
+        setError('');
+
+        try {
+            await onCompleteEvolution();
+        } catch (err) {
+            setError(
+                err.shortMessage ||
+                err.message ||
+                'Не удалось завершить эволюцию'
+            );
+        } finally {
+            setIsCompleting(false);
+        }
+    };
 
     return (
         <div className="monster-card">
 
             <div className="monster-card-header">
-                <h3>{name}</h3>
+                <div className="monster-card-title">
+                    <h3>{name}</h3>
+
+                    {elementIcons[Number(species.element)] && (
+                        <img
+                            className="monster-element-icon"
+                            src={elementIcons[Number(species.element)]}
+                            alt={elements[Number(species.element)]}
+                            title={elements[Number(species.element)]}
+                        />
+                    )}
+                </div>
 
                 <span className="monster-level">
-                    Lv. {level.toString()}
+                    Lv. {stats.level.toString()}
                 </span>
             </div>
 
@@ -48,30 +101,26 @@ export default function MonsterCard({ cryptomon, species }) {
                 )}
             </div>
 
-            <div className="monster-element">
-                {elements[Number(species.element)]}
-            </div>
-
             <div className="monster-stats">
                 <span>
-                    HP: {species.baseHealth.toString()}
+                    HP: {stats.maxHealth.toString()}
                 </span>
 
                 <span>
-                    EN: {species.baseEnergy.toString()}
+                    EN: {stats.maxEnergy.toString()}
                 </span>
             </div>
 
             <div className="monster-exp">
                 <span>
-                    Опыт: {currentExp.toString()} / 100
+                    Опыт: {stats.currentExp.toString()} / 100
                 </span>
 
                 <div className="monster-exp-bar">
                     <div
                         className="monster-exp-fill"
                         style={{
-                            width: `${Number(currentExp)}%`
+                            width: `${Number(stats.currentExp)}%`
                         }}
                     />
                 </div>
@@ -81,6 +130,24 @@ export default function MonsterCard({ cryptomon, species }) {
                 <span className="monster-dead">
                     Криптомон погиб
                 </span>
+            )}
+
+            <EvolutionStatus
+                cryptomon={cryptomon}
+                level={stats.level}
+                blockchainTime={blockchainTime}
+                disabled={disabled || isCompleting}
+                onCompleteEvolution={
+                    onCompleteEvolution
+                        ? handleCompleteEvolution
+                        : undefined
+                }
+            />
+
+            {error && (
+                <p className="monster-card-error">
+                    {error}
+                </p>
             )}
 
             <button
@@ -100,22 +167,28 @@ export default function MonsterCard({ cryptomon, species }) {
                     </p>
 
                     <p>
-                        Общий опыт: {exp.toString()}
+                        Общий опыт: {stats.exp.toString()}
                     </p>
 
                     <h4>Способности</h4>
 
-                    {species.abilityKit.map((ability, index) => (
+                    {stats.abilities.map((ability, index) => (
                         <div
-                            className="monster-ability"
+                            className={`monster-ability ${
+                                !ability.isUnlocked
+                                    ? 'ability-locked'
+                                    : ''
+                            }`}
                             key={index}
                         >
+                            <small>
+                                {abilityTypes[index]}
+                            </small>
+
                             <strong>{ability.name}</strong>
 
                             <span>
-                                Урон: {
-                                    ability.baseDamage.toString()
-                                }
+                                Урон: {ability.damage.toString()}
                             </span>
 
                             <span>
@@ -123,6 +196,12 @@ export default function MonsterCard({ cryptomon, species }) {
                                     ability.energyCost.toString()
                                 }
                             </span>
+
+                            {!ability.isUnlocked && (
+                                <small>
+                                    Доступно после эволюции
+                                </small>
+                            )}
                         </div>
                     ))}
 

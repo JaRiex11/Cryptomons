@@ -12,7 +12,8 @@ import {
     getCurrentVersion,
     claimCoins,
     spin,
-    setActiveTeam
+    setActiveTeam,
+    completeEvolution
 } from '../blockchain/cryptomonService';
 
 export default function useGameData({
@@ -45,17 +46,21 @@ export default function useGameData({
         setError('');
 
         try {
-            const [player, monsters, currentVersion] =
+            const [player, monsters, currentVersion, block] =
                 await Promise.all([
                     getPlayer(walletAddress),
                     getCollection(walletAddress),
-                    getCurrentVersion()
+                    getCurrentVersion(),
+                    publicClient.getBlock({
+                        blockTag: 'latest'
+                    })
                 ]);
 
             const data = {
                 player,
                 monsters,
-                currentVersion
+                currentVersion,
+                blockchainTime: block.timestamp
             };
 
             if (currentRequest === requestId.current) {
@@ -199,6 +204,13 @@ export default function useGameData({
         await executeTransaction(() => setActiveTeam(ids));
     };
 
+    // Завершение эволюции криптомона
+    const handleCompleteEvolution = async (id) => {
+        await executeTransaction(
+            () => completeEvolution(id)
+        );
+    };
+
     const player = gameData?.player ?? null;
 
     const canClaimCoins =
@@ -213,6 +225,7 @@ export default function useGameData({
         coins: player?.coins ?? null,
         activeTeam: player?.activeTeam ?? null,
         currentVersion: gameData?.currentVersion ?? null,
+        blockchainTime: gameData?.blockchainTime ?? null,
         canClaimCoins,
         isContractReady,
         isLoading,
@@ -221,6 +234,7 @@ export default function useGameData({
         refreshGameData,
         handleClaimCoins,
         handleSpin,
-        handleSaveTeam
+        handleSaveTeam,
+        handleCompleteEvolution
     };
 }
