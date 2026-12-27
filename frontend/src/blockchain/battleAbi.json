@@ -1,0 +1,281 @@
+[
+    {
+        "type": "constructor",
+        "inputs": [
+            {
+                "name": "CryptomonContractAddress",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "game",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "contract CryptomonContract"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "getBattle",
+        "inputs": [
+            {
+                "name": "battleId",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "tuple",
+                "internalType": "struct BattleContract.Battle",
+                "components": [
+                    {
+                        "name": "player1",
+                        "type": "address",
+                        "internalType": "address"
+                    },
+                    {
+                        "name": "player2",
+                        "type": "address",
+                        "internalType": "address"
+                    },
+                    {
+                        "name": "team1",
+                        "type": "uint256[3]",
+                        "internalType": "uint256[3]"
+                    },
+                    {
+                        "name": "team2",
+                        "type": "uint256[3]",
+                        "internalType": "uint256[3]"
+                    },
+                    {
+                        "name": "health1",
+                        "type": "uint256[3]",
+                        "internalType": "uint256[3]"
+                    },
+                    {
+                        "name": "health2",
+                        "type": "uint256[3]",
+                        "internalType": "uint256[3]"
+                    },
+                    {
+                        "name": "energy1",
+                        "type": "uint256[3]",
+                        "internalType": "uint256[3]"
+                    },
+                    {
+                        "name": "energy2",
+                        "type": "uint256[3]",
+                        "internalType": "uint256[3]"
+                    },
+                    {
+                        "name": "round",
+                        "type": "uint256",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "name": "actions1",
+                        "type": "tuple[3]",
+                        "internalType": "struct BattleContract.Action[3]",
+                        "components": [
+                            {
+                                "name": "ability",
+                                "type": "uint256",
+                                "internalType": "uint256"
+                            },
+                            {
+                                "name": "target",
+                                "type": "uint256",
+                                "internalType": "uint256"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "actions2",
+                        "type": "tuple[3]",
+                        "internalType": "struct BattleContract.Action[3]",
+                        "components": [
+                            {
+                                "name": "ability",
+                                "type": "uint256",
+                                "internalType": "uint256"
+                            },
+                            {
+                                "name": "target",
+                                "type": "uint256",
+                                "internalType": "uint256"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "submitted1",
+                        "type": "bool",
+                        "internalType": "bool"
+                    },
+                    {
+                        "name": "submitted2",
+                        "type": "bool",
+                        "internalType": "bool"
+                    },
+                    {
+                        "name": "status",
+                        "type": "uint8",
+                        "internalType": "enum BattleContract.BattleStatus"
+                    }
+                ]
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "joinQueue",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "leaveQueue",
+        "inputs": [],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "playersBattle",
+        "inputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "outputs": [
+            {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "function",
+        "name": "submitActions",
+        "inputs": [
+            {
+                "name": "actions",
+                "type": "tuple[3]",
+                "internalType": "struct BattleContract.Action[3]",
+                "components": [
+                    {
+                        "name": "ability",
+                        "type": "uint256",
+                        "internalType": "uint256"
+                    },
+                    {
+                        "name": "target",
+                        "type": "uint256",
+                        "internalType": "uint256"
+                    }
+                ]
+            }
+        ],
+        "outputs": [],
+        "stateMutability": "nonpayable"
+    },
+    {
+        "type": "function",
+        "name": "waitingPlayer",
+        "inputs": [],
+        "outputs": [
+            {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+            }
+        ],
+        "stateMutability": "view"
+    },
+    {
+        "type": "event",
+        "name": "ActionsSubmitted",
+        "inputs": [
+            {
+                "name": "battleId",
+                "type": "uint256",
+                "indexed": true,
+                "internalType": "uint256"
+            },
+            {
+                "name": "player",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "BattleCreated",
+        "inputs": [
+            {
+                "name": "battleId",
+                "type": "uint256",
+                "indexed": true,
+                "internalType": "uint256"
+            },
+            {
+                "name": "player1",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "player2",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    },
+    {
+        "type": "event",
+        "name": "BattleFinished",
+        "inputs": [
+            {
+                "name": "battleId",
+                "type": "uint256",
+                "indexed": true,
+                "internalType": "uint256"
+            },
+            {
+                "name": "winner",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            },
+            {
+                "name": "looser",
+                "type": "address",
+                "indexed": true,
+                "internalType": "address"
+            }
+        ],
+        "anonymous": false
+    }
+]

@@ -9,4 +9,7 @@ export const CHAIN_ID = Number(
 export const CONTRACT_ADDRESS =
     import.meta.env.VITE_CRYPTOMON_CONTRACT_ADDRESS;
 
+export const BATTLE_CONTRACT_ADDRESS =
+    import.meta.env.VITE_BATTLE_CONTRACT_ADDRESS;
+
 export const gameChain = foundry;

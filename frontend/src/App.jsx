@@ -116,8 +116,10 @@ function App() {
           path="/battle"
           element={
             <BattlePage
-              isWalletConnected={isWalletConnected}
-              walletAddress={walletAddress}
+                key={`${walletAddress}-${chainId}`}
+                isWalletConnected={isWalletConnected}
+                walletAddress={walletAddress}
+                chainId={chainId}
             />
           }
         />

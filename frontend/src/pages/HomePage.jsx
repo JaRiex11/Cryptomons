@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import historyIcon from '../assets/history.svg'
 import walletIcon from '../assets/wallet.svg'
@@ -14,6 +15,10 @@ import MonsterCollection from '../components/MonsterCollection'
 import Team from '../components/Team'
 
 import useGameData from '../hooks/useGameData'
+import useBattleMatchmaking from '../hooks/useBattleMatchmaking'
+import BattleMatchmaking from '../components/battle/BattleMatchmaking'
+
+import '../Battle.css'
 
 function HomePage(props) {
     return (
@@ -40,7 +45,50 @@ function HomePageContent({
         chainId
     })
 
-    const isBusy = game.isLoading || game.isTransacting
+    const navigate = useNavigate()
+
+    const matchmaking = useBattleMatchmaking({
+        isWalletConnected,
+        walletAddress,
+        chainId
+    })
+
+    const isBusy =
+        game.isLoading ||
+        game.isTransacting ||
+        matchmaking.isTransacting
+
+    // Проверка готовности сохранённой команды
+    const activeTeam = game.activeTeam ?? []
+
+    const isTeamReady =
+        activeTeam.length === 3 &&
+        new Set(activeTeam.map(id => BigInt(id))).size === 3 &&
+        activeTeam.every(id => {
+            if (BigInt(id) === 0n) return false
+
+            const monster = game.monsters.find(
+                item => BigInt(item.id) === BigInt(id)
+            )
+
+            if (!monster) return false
+
+            return (
+                !monster.cryptomon.isDead &&
+                BigInt(monster.cryptomon.evolutionEndsAt) === 0n
+            )
+        })
+
+    // Автоматический переход к активному бою
+    useEffect(() => {
+        if (matchmaking.hasActiveBattle) {
+            navigate('/battle', { replace: true })
+        }
+    }, [matchmaking.hasActiveBattle, navigate])
+
+    const displayedTab = matchmaking.isSearching
+        ? 'fight'
+        : activeTab
 
     const tabs = [
         { id: 'team', title: 'Активная команда', icon: teamIcon },
@@ -63,7 +111,11 @@ function HomePageContent({
                         }`}
                         onClick={() => setActiveTab(tab.id)}
                         title={tab.title}
-                        disabled={game.isTransacting}
+                        disabled={
+                            game.isTransacting ||
+                            matchmaking.isTransacting ||
+                            (matchmaking.isSearching && tab.id !== 'fight')
+                        }
                     >
                         <img src={tab.icon} alt="" />
                     </button>
@@ -71,11 +123,11 @@ function HomePageContent({
             </nav>
 
             <section className="tab-content">
-                {!isWalletConnected && activeTab !== 'profile' ? (
+                {!isWalletConnected && displayedTab !== 'profile' ? (
                     <h1>Подключите кошелёк в профиле</h1>
                 ) : (
                     <>
-                        {activeTab === 'team' && (
+                        {displayedTab === 'team' && (
                             <Team
                                 monsters={game.monsters}
                                 activeTeam={game.activeTeam}
@@ -85,7 +137,7 @@ function HomePageContent({
                             />
                         )}
 
-                        {activeTab === 'monsters' && (
+                        {displayedTab === 'monsters' && (
                             <MonsterCollection
                                 monsters={game.monsters}
                                 isLoading={game.isLoading}
@@ -97,15 +149,24 @@ function HomePageContent({
                             />
                         )}
 
-                        {activeTab === 'inventory' && (
+                        {displayedTab === 'inventory' && (
                             <h1>Инвентарь</h1>
                         )}
 
-                        {activeTab === 'fight' && (
-                            <h1>Бой</h1>
+                        {displayedTab === 'fight' && (
+                            <BattleMatchmaking
+                                matchmaking={matchmaking}
+                                isTeamReady={isTeamReady}
+                                isGameLoading={
+                                    game.isLoading ||
+                                    game.isTransacting ||
+                                    (game.isContractReady && game.player === null)
+                                }
+                                onOpenTeam={() => setActiveTab('team')}
+                            />
                         )}
 
-                        {activeTab === 'cryptopon' && (
+                        {displayedTab === 'cryptopon' && (
                             <CryptoPon
                                 coins={game.coins}
                                 canClaimCoins={game.canClaimCoins}
@@ -117,11 +178,11 @@ function HomePageContent({
                             />
                         )}
 
-                        {activeTab === 'history' && (
+                        {displayedTab === 'history' && (
                             <h1>История матчей</h1>
                         )}
 
-                        {activeTab === 'profile' && (
+                        {displayedTab === 'profile' && (
                             <Profile
                                 isWalletConnected={isWalletConnected}
                                 walletAddress={walletAddress}
