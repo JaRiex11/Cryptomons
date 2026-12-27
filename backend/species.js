@@ -12,35 +12,31 @@ export const monsters = [
     name: "Кустик",
     evolvedName: "Фыпастик",
     element: Element.Earth,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 100,
-    baseEnergy: 15,
-    baseHealthStep: 25,
-    baseEnergyStep: 3,
+    baseHealth: 276,
+    baseEnergy: 40,
+    baseHealthStep: 55,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Удар",
-        baseDamage: 34,
-        baseDamageStep: 7,
-        energyCost: 4,
-        energyCostStep: 1
+        baseDamage: 20,
+        baseDamageStep: 4,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Толчок",
-        baseDamage: 54,
-        baseDamageStep: 11,
-        energyCost: 8,
-        energyCostStep: 2
+        baseDamage: 33,
+        baseDamageStep: 7,
+        energyCost: 18,
+        energyCostStep: 4
       },
       {
         name: "Фыпованный фквал",
-        baseDamage: 85,
-        baseDamageStep: 18,
-        energyCost: 13,
-        energyCostStep: 3
+        baseDamage: 51,
+        baseDamageStep: 10,
+        energyCost: 30,
+        energyCostStep: 6
       }
     ]
   },
@@ -49,35 +45,31 @@ export const monsters = [
     name: "Лучик",
     evolvedName: "Огнёвка",
     element: Element.Fire,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 80,
-    baseEnergy: 15,
-    baseHealthStep: 15,
-    baseEnergyStep: 3,
+    baseHealth: 122,
+    baseEnergy: 42,
+    baseHealthStep: 24,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Оплеуха",
-        baseDamage: 36,
-        baseDamageStep: 7,
-        energyCost: 4,
-        energyCostStep: 1
+        baseDamage: 41,
+        baseDamageStep: 8,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Огненный снаряд",
-        baseDamage: 58,
-        baseDamageStep: 11,
-        energyCost: 8,
-        energyCostStep: 2
+        baseDamage: 66,
+        baseDamageStep: 13,
+        energyCost: 22,
+        energyCostStep: 4
       },
       {
         name: "Огненный шар",
-        baseDamage: 90,
-        baseDamageStep: 18,
-        energyCost: 13,
-        energyCostStep: 3
+        baseDamage: 102,
+        baseDamageStep: 20,
+        energyCost: 36,
+        energyCostStep: 7
       }
     ]
   },
@@ -86,35 +78,31 @@ export const monsters = [
     name: "Птица Брух",
     evolvedName: "Громоптица",
     element: Element.Air,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 150,
-    baseEnergy: 30,
-    baseHealthStep: 20,
-    baseEnergyStep: 6,
+    baseHealth: 116,
+    baseEnergy: 40,
+    baseHealthStep: 23,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Удар клювом",
-        baseDamage: 30,
-        baseDamageStep: 6,
-        energyCost: 8,
-        energyCostStep: 2
+        baseDamage: 39,
+        baseDamageStep: 8,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Удар молнии",
-        baseDamage: 48,
-        baseDamageStep: 10,
-        energyCost: 15,
+        baseDamage: 64,
+        baseDamageStep: 13,
+        energyCost: 16,
         energyCostStep: 3
       },
       {
         name: "Взмах грома",
-        baseDamage: 75,
-        baseDamageStep: 15,
-        energyCost: 26,
-        energyCostStep: 5
+        baseDamage: 98,
+        baseDamageStep: 20,
+        energyCost: 29,
+        energyCostStep: 6
       }
     ]
   },
@@ -123,35 +111,31 @@ export const monsters = [
     name: "Пустозвон",
     evolvedName: "Сверхкотовая",
     element: Element.Fire,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 150,
-    baseEnergy: 20,
-    baseHealthStep: 20,
-    baseEnergyStep: 4,
+    baseHealth: 94,
+    baseEnergy: 44,
+    baseHealthStep: 19,
+    baseEnergyStep: 9,
     abilityKit: [
       {
         name: "Цап-царап",
-        baseDamage: 30,
-        baseDamageStep: 6,
-        energyCost: 5,
-        energyCostStep: 1
+        baseDamage: 47,
+        baseDamageStep: 9,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Звон пустоты",
-        baseDamage: 48,
-        baseDamageStep: 10,
-        energyCost: 10,
-        energyCostStep: 2
+        baseDamage: 76,
+        baseDamageStep: 15,
+        energyCost: 20,
+        energyCostStep: 4
       },
       {
         name: "Сверхновая",
-        baseDamage: 75,
-        baseDamageStep: 15,
-        energyCost: 17,
-        energyCostStep: 3
+        baseDamage: 151,
+        baseDamageStep: 30,
+        energyCost: 44,
+        energyCostStep: 9
       }
     ]
   },
@@ -160,35 +144,31 @@ export const monsters = [
     name: "Лохозавр",
     evolvedName: "Криптид",
     element: Element.Water,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 200,
-    baseEnergy: 50,
-    baseHealthStep: 35,
-    baseEnergyStep: 10,
+    baseHealth: 252,
+    baseEnergy: 42,
+    baseHealthStep: 50,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Укус",
-        baseDamage: 26,
-        baseDamageStep: 5,
-        energyCost: 12,
-        energyCostStep: 2
+        baseDamage: 22,
+        baseDamageStep: 4,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Плевок",
-        baseDamage: 42,
-        baseDamageStep: 8,
-        energyCost: 25,
-        energyCostStep: 5
+        baseDamage: 35,
+        baseDamageStep: 7,
+        energyCost: 13,
+        energyCostStep: 3
       },
       {
         name: "Водяные лучи",
-        baseDamage: 65,
-        baseDamageStep: 12,
-        energyCost: 42,
-        energyCostStep: 8
+        baseDamage: 56,
+        baseDamageStep: 11,
+        energyCost: 24,
+        energyCostStep: 5
       }
     ]
   },
@@ -197,33 +177,29 @@ export const monsters = [
     name: "Осьмидор",
     evolvedName: "Морской дьявол",
     element: Element.Water,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 150,
-    baseEnergy: 40,
-    baseHealthStep: 25,
+    baseHealth: 112,
+    baseEnergy: 42,
+    baseHealthStep: 22,
     baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Удар щупальцем",
-        baseDamage: 30,
-        baseDamageStep: 6,
-        energyCost: 10,
-        energyCostStep: 2
+        baseDamage: 37,
+        baseDamageStep: 7,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Брызги",
-        baseDamage: 48,
-        baseDamageStep: 10,
-        energyCost: 20,
-        energyCostStep: 4
+        baseDamage: 60,
+        baseDamageStep: 12,
+        energyCost: 13,
+        energyCostStep: 3
       },
       {
         name: "Водомёты",
-        baseDamage: 75,
-        baseDamageStep: 15,
+        baseDamage: 132,
+        baseDamageStep: 26,
         energyCost: 34,
         energyCostStep: 7
       }
@@ -234,35 +210,31 @@ export const monsters = [
     name: "Жалокрыл",
     evolvedName: "Мехокрыл",
     element: Element.Fire,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 120,
-    baseEnergy: 20,
-    baseHealthStep: 15,
-    baseEnergyStep: 4,
+    baseHealth: 108,
+    baseEnergy: 42,
+    baseHealthStep: 22,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Укус",
-        baseDamage: 33,
-        baseDamageStep: 7,
-        energyCost: 5,
-        energyCostStep: 1
+        baseDamage: 40,
+        baseDamageStep: 8,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Жало",
-        baseDamage: 53,
-        baseDamageStep: 11,
-        energyCost: 10,
-        energyCostStep: 2
+        baseDamage: 64,
+        baseDamageStep: 13,
+        energyCost: 19,
+        energyCostStep: 4
       },
       {
         name: "Адский напалм",
-        baseDamage: 82,
-        baseDamageStep: 18,
-        energyCost: 17,
-        energyCostStep: 3
+        baseDamage: 130,
+        baseDamageStep: 26,
+        energyCost: 37,
+        energyCostStep: 7
       }
     ]
   },
@@ -271,35 +243,31 @@ export const monsters = [
     name: "Слизнекотёнок",
     evolvedName: "Охотник",
     element: Element.Water,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 100,
-    baseEnergy: 20,
-    baseHealthStep: 15,
-    baseEnergyStep: 4,
+    baseHealth: 158,
+    baseEnergy: 40,
+    baseHealthStep: 32,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Царапина",
-        baseDamage: 34,
-        baseDamageStep: 7,
-        energyCost: 5,
-        energyCostStep: 1
+        baseDamage: 31,
+        baseDamageStep: 6,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
-        name: "Водяной коготь",
-        baseDamage: 54,
-        baseDamageStep: 11,
-        energyCost: 10,
-        energyCostStep: 2
-      },
-      {
-        name: "Прилив",
-        baseDamage: 85,
-        baseDamageStep: 18,
-        energyCost: 17,
+        name: "Тьфу!",
+        baseDamage: 49,
+        baseDamageStep: 10,
+        energyCost: 14,
         energyCostStep: 3
+      },
+      {
+        name: "Охота началась!",
+        baseDamage: 74,
+        baseDamageStep: 15,
+        energyCost: 24,
+        energyCostStep: 5
       }
     ]
   },
@@ -308,35 +276,31 @@ export const monsters = [
     name: "Кусьжопик",
     evolvedName: "Хватун",
     element: Element.Water,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 150,
-    baseEnergy: 25,
-    baseHealthStep: 25,
-    baseEnergyStep: 5,
+    baseHealth: 166,
+    baseEnergy: 42,
+    baseHealthStep: 33,
+    baseEnergyStep: 8,
     abilityKit: [
       {
-        name: "Захват",
-        baseDamage: 30,
+        name: "Укус",
+        baseDamage: 29,
         baseDamageStep: 6,
-        energyCost: 6,
-        energyCostStep: 1
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Водяная хватка",
-        baseDamage: 48,
-        baseDamageStep: 10,
-        energyCost: 12,
-        energyCostStep: 2
+        baseDamage: 47,
+        baseDamageStep: 9,
+        energyCost: 13,
+        energyCostStep: 3
       },
       {
-        name: "Водоворот",
-        baseDamage: 75,
-        baseDamageStep: 15,
-        energyCost: 21,
-        energyCostStep: 4
+        name: "Мир дождей",
+        baseDamage: 78,
+        baseDamageStep: 16,
+        energyCost: 25,
+        energyCostStep: 5
       }
     ]
   },
@@ -345,35 +309,31 @@ export const monsters = [
     name: "Тихоход",
     evolvedName: "Водоплюй",
     element: Element.Water,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 120,
-    baseEnergy: 20,
-    baseHealthStep: 15,
-    baseEnergyStep: 4,
+    baseHealth: 138,
+    baseEnergy: 38,
+    baseHealthStep: 28,
+    baseEnergyStep: 8,
     abilityKit: [
       {
-        name: "Толчок",
-        baseDamage: 33,
+        name: "Перепрыжка",
+        baseDamage: 35,
         baseDamageStep: 7,
-        energyCost: 5,
-        energyCostStep: 1
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Струя воды",
-        baseDamage: 53,
-        baseDamageStep: 11,
-        energyCost: 10,
-        energyCostStep: 2
+        baseDamage: 59,
+        baseDamageStep: 12,
+        energyCost: 14,
+        energyCostStep: 3
       },
       {
         name: "Потоп",
-        baseDamage: 82,
+        baseDamage: 89,
         baseDamageStep: 18,
-        energyCost: 17,
-        energyCostStep: 3
+        energyCost: 23,
+        energyCostStep: 5
       }
     ]
   },
@@ -382,35 +342,31 @@ export const monsters = [
     name: "Бутон",
     evolvedName: "Ветролёт",
     element: Element.Air,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 80,
-    baseEnergy: 15,
-    baseHealthStep: 15,
-    baseEnergyStep: 3,
+    baseHealth: 110,
+    baseEnergy: 38,
+    baseHealthStep: 22,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Удар листом",
-        baseDamage: 36,
-        baseDamageStep: 7,
-        energyCost: 4,
-        energyCostStep: 1
+        baseDamage: 40,
+        baseDamageStep: 8,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
-        name: "Порыв ветра",
-        baseDamage: 58,
-        baseDamageStep: 11,
-        energyCost: 8,
-        energyCostStep: 2
-      },
-      {
-        name: "Ураган",
-        baseDamage: 90,
-        baseDamageStep: 18,
-        energyCost: 13,
+        name: "Порыв",
+        baseDamage: 65,
+        baseDamageStep: 13,
+        energyCost: 16,
         energyCostStep: 3
+      },
+      {
+        name: "ЧЕРТОЛЁТ!",
+        baseDamage: 96,
+        baseDamageStep: 19,
+        energyCost: 27,
+        energyCostStep: 5
       }
     ]
   },
@@ -419,35 +375,31 @@ export const monsters = [
     name: "Жуткий наблюдатель",
     evolvedName: "Могильный ветер",
     element: Element.Air,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 175,
-    baseEnergy: 30,
-    baseHealthStep: 20,
-    baseEnergyStep: 6,
+    baseHealth: 120,
+    baseEnergy: 42,
+    baseHealthStep: 24,
+    baseEnergyStep: 8,
     abilityKit: [
       {
-        name: "Касание",
-        baseDamage: 28,
-        baseDamageStep: 6,
-        energyCost: 8,
-        energyCostStep: 2
+        name: "Взгляд",
+        baseDamage: 38,
+        baseDamageStep: 8,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
-        name: "Призрачный вихрь",
-        baseDamage: 45,
-        baseDamageStep: 10,
-        energyCost: 15,
+        name: "Истощение",
+        baseDamage: 67,
+        baseDamageStep: 13,
+        energyCost: 17,
         energyCostStep: 3
       },
       {
-        name: "Могильная буря",
-        baseDamage: 70,
-        baseDamageStep: 15,
-        energyCost: 26,
-        energyCostStep: 5
+        name: "Могильный пробудитель",
+        baseDamage: 101,
+        baseDamageStep: 20,
+        energyCost: 29,
+        energyCostStep: 6
       }
     ]
   },
@@ -456,35 +408,31 @@ export const monsters = [
     name: "Пьющий облака",
     evolvedName: "Пожиратель неба",
     element: Element.Air,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 250,
-    baseEnergy: 60,
-    baseHealthStep: 50,
-    baseEnergyStep: 12,
+    baseHealth: 238,
+    baseEnergy: 46,
+    baseHealthStep: 48,
+    baseEnergyStep: 9,
     abilityKit: [
       {
-        name: "Укус",
-        baseDamage: 21,
-        baseDamageStep: 4,
-        energyCost: 15,
-        energyCostStep: 3
+        name: "Удар хвостом",
+        baseDamage: 24,
+        baseDamageStep: 5,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Воздушный поток",
-        baseDamage: 34,
-        baseDamageStep: 6,
-        energyCost: 30,
-        energyCostStep: 6
+        baseDamage: 38,
+        baseDamageStep: 8,
+        energyCost: 19,
+        energyCostStep: 4
       },
       {
-        name: "Поглощение небес",
-        baseDamage: 52,
-        baseDamageStep: 10,
-        energyCost: 51,
-        energyCostStep: 10
+        name: "ДА СВЕРШИТСЯ ПРАВОСУДИЕ И РУХНУТ НЕБЕСА!",
+        baseDamage: 115,
+        baseDamageStep: 23,
+        energyCost: 35,
+        energyCostStep: 7
       }
     ]
   },
@@ -493,33 +441,29 @@ export const monsters = [
     name: "Шипохвост",
     evolvedName: "Тайфун",
     element: Element.Air,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 150,
-    baseEnergy: 40,
+    baseHealth: 174,
+    baseEnergy: 44,
     baseHealthStep: 35,
-    baseEnergyStep: 8,
+    baseEnergyStep: 9,
     abilityKit: [
       {
         name: "Удар хвостом",
-        baseDamage: 30,
-        baseDamageStep: 6,
-        energyCost: 10,
-        energyCostStep: 2
+        baseDamage: 43,
+        baseDamageStep: 9,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Ветряное лезвие",
-        baseDamage: 48,
-        baseDamageStep: 10,
+        baseDamage: 70,
+        baseDamageStep: 14,
         energyCost: 20,
         energyCostStep: 4
       },
       {
-        name: "Тайфун",
-        baseDamage: 75,
-        baseDamageStep: 15,
+        name: "Ураган",
+        baseDamage: 112,
+        baseDamageStep: 22,
         energyCost: 34,
         energyCostStep: 7
       }
@@ -530,35 +474,31 @@ export const monsters = [
     name: "Тыковка",
     evolvedName: "Пугало",
     element: Element.Earth,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 150,
-    baseEnergy: 20,
-    baseHealthStep: 30,
-    baseEnergyStep: 4,
+    baseHealth: 184,
+    baseEnergy: 40,
+    baseHealthStep: 37,
+    baseEnergyStep: 8,
     abilityKit: [
       {
-        name: "Удар лозой",
-        baseDamage: 30,
-        baseDamageStep: 6,
-        energyCost: 5,
-        energyCostStep: 1
+        name: "Толчок",
+        baseDamage: 27,
+        baseDamageStep: 5,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Корни",
-        baseDamage: 48,
-        baseDamageStep: 10,
-        energyCost: 10,
-        energyCostStep: 2
+        baseDamage: 44,
+        baseDamageStep: 9,
+        energyCost: 18,
+        energyCostStep: 4
       },
       {
-        name: "Тыквенный обвал",
-        baseDamage: 75,
-        baseDamageStep: 15,
-        energyCost: 17,
-        energyCostStep: 3
+        name: "Тыквенный ужас",
+        baseDamage: 69,
+        baseDamageStep: 14,
+        energyCost: 30,
+        energyCostStep: 6
       }
     ]
   },
@@ -567,35 +507,31 @@ export const monsters = [
     name: "Отшельник",
     evolvedName: "Прометеец",
     element: Element.Earth,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 200,
-    baseEnergy: 25,
-    baseHealthStep: 35,
-    baseEnergyStep: 5,
+    baseHealth: 270,
+    baseEnergy: 38,
+    baseHealthStep: 54,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Удар клешнёй",
-        baseDamage: 26,
-        baseDamageStep: 5,
-        energyCost: 6,
-        energyCostStep: 1
+        baseDamage: 21,
+        baseDamageStep: 4,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
-        name: "Каменный осколок",
-        baseDamage: 42,
-        baseDamageStep: 8,
-        energyCost: 12,
-        energyCostStep: 2
+        name: "Осколок",
+        baseDamage: 31,
+        baseDamageStep: 6,
+        energyCost: 17,
+        energyCostStep: 3
       },
       {
         name: "Обвал",
-        baseDamage: 65,
-        baseDamageStep: 12,
-        energyCost: 21,
-        energyCostStep: 4
+        baseDamage: 49,
+        baseDamageStep: 10,
+        energyCost: 29,
+        energyCostStep: 6
       }
     ]
   },
@@ -604,35 +540,31 @@ export const monsters = [
     name: "Угвей",
     evolvedName: "Землерой",
     element: Element.Earth,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 200,
-    baseEnergy: 30,
-    baseHealthStep: 35,
-    baseEnergyStep: 6,
+    baseHealth: 288,
+    baseEnergy: 42,
+    baseHealthStep: 58,
+    baseEnergyStep: 8,
     abilityKit: [
       {
-        name: "Удар панцирем",
-        baseDamage: 26,
-        baseDamageStep: 5,
-        energyCost: 8,
-        energyCostStep: 2
+        name: "Крученный панцирь",
+        baseDamage: 19,
+        baseDamageStep: 4,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Земляной вал",
-        baseDamage: 42,
-        baseDamageStep: 8,
-        energyCost: 15,
-        energyCostStep: 3
+        baseDamage: 32,
+        baseDamageStep: 6,
+        energyCost: 18,
+        energyCostStep: 4
       },
       {
         name: "Землетрясение",
-        baseDamage: 65,
-        baseDamageStep: 12,
-        energyCost: 26,
-        energyCostStep: 5
+        baseDamage: 52,
+        baseDamageStep: 10,
+        energyCost: 31,
+        energyCostStep: 6
       }
     ]
   },
@@ -641,35 +573,31 @@ export const monsters = [
     name: "Дюнный ползун",
     evolvedName: "Железолом",
     element: Element.Earth,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 130,
-    baseEnergy: 20,
-    baseHealthStep: 30,
-    baseEnergyStep: 4,
+    baseHealth: 156,
+    baseEnergy: 40,
+    baseHealthStep: 31,
+    baseEnergyStep: 8,
     abilityKit: [
       {
-        name: "Укус",
-        baseDamage: 32,
-        baseDamageStep: 6,
-        energyCost: 5,
-        energyCostStep: 1
+        name: "Жало",
+        baseDamage: 33,
+        baseDamageStep: 7,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Песчаный удар",
-        baseDamage: 51,
-        baseDamageStep: 10,
-        energyCost: 10,
-        energyCostStep: 2
+        baseDamage: 53,
+        baseDamageStep: 11,
+        energyCost: 18,
+        energyCostStep: 4
       },
       {
-        name: "Железный пролом",
-        baseDamage: 80,
-        baseDamageStep: 15,
-        energyCost: 17,
-        energyCostStep: 3
+        name: "Стальная хватка",
+        baseDamage: 83,
+        baseDamageStep: 17,
+        energyCost: 30,
+        energyCostStep: 6
       }
     ]
   },
@@ -678,35 +606,31 @@ export const monsters = [
     name: "Воронёнок",
     evolvedName: "Ворон тёмного огня",
     element: Element.Fire,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 150,
-    baseEnergy: 30,
-    baseHealthStep: 25,
-    baseEnergyStep: 6,
+    baseHealth: 91,
+    baseEnergy: 40,
+    baseHealthStep: 18,
+    baseEnergyStep: 8,
     abilityKit: [
       {
         name: "Удар клювом",
-        baseDamage: 30,
-        baseDamageStep: 6,
-        energyCost: 8,
-        energyCostStep: 2
+        baseDamage: 51,
+        baseDamageStep: 10,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
         name: "Тёмное пламя",
-        baseDamage: 48,
-        baseDamageStep: 10,
-        energyCost: 15,
-        energyCostStep: 3
+        baseDamage: 81,
+        baseDamageStep: 16,
+        energyCost: 22,
+        energyCostStep: 4
       },
       {
         name: "Чёрный пожар",
-        baseDamage: 75,
-        baseDamageStep: 15,
-        energyCost: 26,
-        energyCostStep: 5
+        baseDamage: 125,
+        baseDamageStep: 25,
+        energyCost: 35,
+        energyCostStep: 7
       }
     ]
   },
@@ -715,35 +639,31 @@ export const monsters = [
     name: "Взрывной орех",
     evolvedName: "Стоерос",
     element: Element.Fire,
-    sprites: {
-      base: "../frontend/src/assets/monsters/bush.png",
-      evolved: "../frontend/src/assets/monsters/evolution/bush2.png"
-    },
-    baseHealth: 50,
-    baseEnergy: 10,
-    baseHealthStep: 10,
-    baseEnergyStep: 2,
+    baseHealth: 98,
+    baseEnergy: 42,
+    baseHealthStep: 20,
+    baseEnergyStep: 8,
     abilityKit: [
       {
-        name: "Щелчок",
-        baseDamage: 39,
-        baseDamageStep: 8,
-        energyCost: 2,
-        energyCostStep: 1
+        name: "Искра",
+        baseDamage: 49,
+        baseDamageStep: 10,
+        energyCost: 0,
+        energyCostStep: 0
       },
       {
-        name: "Искра",
-        baseDamage: 62,
-        baseDamageStep: 13,
-        energyCost: 5,
-        energyCostStep: 1
+        name: "Взрыв",
+        baseDamage: 79,
+        baseDamageStep: 16,
+        energyCost: 23,
+        energyCostStep: 5
       },
       {
         name: "Мегавзрыв",
-        baseDamage: 98,
-        baseDamageStep: 20,
-        energyCost: 8,
-        energyCostStep: 2
+        baseDamage: 128,
+        baseDamageStep: 26,
+        energyCost: 37,
+        energyCostStep: 7
       }
     ]
   }
