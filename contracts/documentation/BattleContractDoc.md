@@ -10,6 +10,15 @@ struct Battle `бой`
 - address player2; `игрок2`
 - uint256[3] team1; `команда1`
 - uint256[3] team2; `команда2`
+- uint256[3] health1;
+- uint256[3] health2;
+- uint256[3] energy1;
+- uint256[3] energy2;
+- uint256 round;
+- Action[3] actions1;
+- Action[3] actions2;
+- bool submitted1;
+- bool submitted2;
 - BattleStatus status; `статус боя`
 
 address public waitingPlayer
@@ -20,6 +29,15 @@ CryptomonContract public game;
 
 uint256 nextBattleId;
 `указатель на идентификатор следующего боя`
+
+uint256 constant WIN_DEAD_BATTLE_REWARD = 15;
+`константа получаемого опыта погибшим криптомоном победителя`
+
+uint256 constant WIN_ALIVE_BATTLE_REWARD = 25;
+`константа получаемого опыта выжившим криптомоном победителя`
+
+uint256 constant LOS_DEAD_BATTLE_REWARD = 10;
+`константа получаемого опыта погибшим криптомоном проигравшего`
 
 mapping (uint256 => Battle) battles;
 `каталог боев, идентияикатор боя => бой`
@@ -34,6 +52,9 @@ event BattleCreated (uint256 indexed battleId, address indexed player1, address 
 
 event ActionsSubmitted(uint256 indexed battleId, address indexed player);
 `событие подтверждения действий игрока, отправляет иденнтификатор боя и игрока`
+
+event BattleFinished(uint256 indexed battleId, address indexed winner, address indexed looser);
+`событие окончания боя, передает идентификатор боя, адреса победителя и проигравшего`
 
 ---
 
@@ -54,6 +75,18 @@ function areActionsCorrect(uint256[3] memory team, uint256[3] memory energy, uin
 
 function submitActions(Action[3] memory actions) external 
 `ф-я подтверждения боевых действий`
+
+function getDamage(uint256 attackerId, uint256 targetId, uint256 ability) internal view returns(uint256)
+`ф-я рассчета урона способности с учетом атакающего и атакуемого`
+
+function executeAction(Battle storage b, uint256 actor) internal
+`ф-я выполнения атаки`
+
+function resolveRound(Battle storage b, uint256 battleId) internal
+`ф-я раунда боя`
+
+function finishBattle(Battle storage b, uint256 battleId, bool player1Won) internal
+`ф-я завершения боя`
 
 ---
 ## тесты
@@ -77,7 +110,7 @@ function test_playerQueuedWithoutTeam() public
 `проверка на отказ присоединения игрока к очереди при отсутствии у него команды`
 
 function test_playerQueuedWhileCryptomonEvolving() public
-`проверка нна отказ  присоединения игрока к очереди пока его Криптомон эволюционирует`
+`проверка на отказ  присоединения игрока к очереди пока его Криптомон эволюционирует`
 
 function test_playerQueuedWhenCryptomonIsDead() public
 `проверка на отказ от присоединения игрока к очереди пока его Криптомон его команды мертв`

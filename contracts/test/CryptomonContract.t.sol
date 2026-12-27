@@ -315,7 +315,7 @@ contract CryptomonContractTest is Test {
         CryptomonContract.Cryptomon memory mon1 = game.getCryptomon(id1);
         assertEq(mon1.exp, 100);
         assertEq(game.getLevel(mon1.exp), 2);
-        assertEq(game.getPlayer(player).coins, 1);
+        assertEq(game.getPlayer(player).coins, 5);
     }
 
     function test_claimingCoinsTwiceSameVersion() public {

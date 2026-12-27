@@ -25,6 +25,7 @@
     - bool isDead; `мертв?`
 - Player `Игрок`
     - uint256 coins; `количество монеток для КриптоПона`
+    - uint256 fruits;`количество фруктов для воскрешения`
     - uint256 lastClaimedCoinsVersion; `последняя версия в которой игрок забирал бесплатные монетки`
     - uint256[] cryptomonIds; `идентификаторы Криптомонов игрока`
     - uint256[3] activeTeam; `Криптомоны активной команды игрока`
@@ -47,7 +48,12 @@ event EvolutionCompleted(uint256 indexed cryptomonId);
 
 event CryptomonDied(uint256 indexed cryptomonId);
 `событие смерти Кримтомона, передает идентификатор Криптомона`
+
+event CryptomonRevived(uint256 indexed cryptomonId);
+`событие воскрешения Криптомонна`
+
 ---
+
 address public admin;
 `адрес админа`
 
@@ -69,6 +75,9 @@ mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
 
 mapping(address => Player) public players;
 `каталог игроков, адрес игрока => структура(данные игрока)`
+
+mapping(address => bool) public inBattle;
+`каталог игроков в боях`
 
 uint8[] public reel;
 `лента видов Криптомонов в автомате`
@@ -108,6 +117,9 @@ function markDead(uint256 cryptomonId) external
 function rewardExp(uint256 cryptomonId, uint256 amount) external
 `ф-я начисления боевого опыта`
 
+function useHealingFruit(uint256 cryptomonId) external
+`ф-я использования фрукта воскрешения Криптомона`
+
 function addSpecies(string memory aName, GameRules.Element aElement, uint256 aBaseHealth, uint256 aBaseEnergy, uint256 aBaseHealthStep, uint256 aBaseEnergyStep, Ability[3] memory aAbilityKit) external
 `ф-я добавления нового вида Криптомонов в каталог, может быть вызвана извне - проверка на админа, принимает значения полей структуры Species`
 
@@ -128,6 +140,9 @@ function getAbilityDamage(uint256 cryptomonId, uint256 number) public view retur
 
 function getAbilityEnergyCost(uint256 cryptomonId, uint256 number) public view returns(uint256)
 `ф-я рассчета затрат энергии способности`
+
+function setInBattle(address player, bool value) external
+`ф-я отмечающая что игрок в бою`
 
 function pullCryptomon(uint8 speciesId) external
 `ф-я обработки выкрученного Криптомона. если он не является повторкой - добавляет в общий списко и присваивает игроку, иначе - начисляет опыт монстру игрока такого же вида.есть проверка на существование "выкрученного" вида. ф-я может быть вызвана извне любым`
