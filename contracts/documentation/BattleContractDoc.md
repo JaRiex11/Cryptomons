@@ -10,15 +10,15 @@ struct Battle `бой`
 - address player2; `игрок2`
 - uint256[3] team1; `команда1`
 - uint256[3] team2; `команда2`
-- uint256[3] health1;
-- uint256[3] health2;
-- uint256[3] energy1;
-- uint256[3] energy2;
-- uint256 round;
-- Action[3] actions1;
-- Action[3] actions2;
-- bool submitted1;
-- bool submitted2;
+- uint256[3] health1; `здоровье первой команды`
+- uint256[3] health2; `здоровье второй команды`
+- uint256[3] energy1; `запас энергии первой команды`
+- uint256[3] energy2; `запас энергии второй команды`
+- uint256 round; `текущий раунд`
+- Action[3] actions1; `выбранные действия первой команды`
+- Action[3] actions2; `выбранные действия второй команды`
+- bool submitted1; `подтверждение выбора действий первым игроком`
+- bool submitted2; `подтверждение выбора действий вторым игроком`
 - BattleStatus status; `статус боя`
 
 address public waitingPlayer
