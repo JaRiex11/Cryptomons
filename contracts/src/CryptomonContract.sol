@@ -40,6 +40,7 @@ contract CryptomonContract {
 
     struct Player {
         uint256 coins;
+        uint256 fruits;
         uint256 lastClaimedCoinsVersion;
         uint256[] cryptomonIds;
         uint256[3] activeTeam;
@@ -58,6 +59,7 @@ contract CryptomonContract {
     mapping(uint256 => Cryptomon) cryptomons;
     mapping(address => mapping(uint256 => uint256)) public ownedCryptomons;
     mapping(address => Player) public players;
+    mapping(address => bool) public inBattle;
 
     constructor() {
         admin = msg.sender;
@@ -69,6 +71,7 @@ contract CryptomonContract {
     event EvolutionStarted(uint256 indexed cryptomonId, uint256 evolutionEndsAt);
     event EvolutionCompleted(uint256 indexed cryptomonId);
     event CryptomonDied(uint256 indexed cryptomonId);
+    event CryptomonRevived(uint256 indexed cryptomonId);
 
     function setBattleContract(address newBattle) external {
         require(msg.sender == admin, "Not admin");
@@ -85,6 +88,17 @@ contract CryptomonContract {
     function rewardExp(uint256 cryptomonId, uint256 amount) external {
         require(msg.sender == battleContract, "Not battle contract");
         addExp(cryptomonId, amount);
+    }
+
+    function useHealingFruit(uint256 cryptomonId) external {
+        Cryptomon storage mon = cryptomons[cryptomonId];
+        require(msg.sender == mon.owner, "Not your Cryptomon");
+        require(mon.isDead, "Cryptomon is still alive");
+        require(players[mon.owner].fruits != 0, "No star-fruits");
+        require(!inBattle[msg.sender], "Player in battle");
+        players[mon.owner].fruits--;
+        mon.isDead = false;
+        emit CryptomonRevived(cryptomonId);
     }
 
     function addSpecies(
@@ -152,6 +166,11 @@ contract CryptomonContract {
         return ability.energyCost + ability.energyCostStep * (lvl - 1);
     }
 
+    function setInBattle(address player, bool value) external {
+        require(msg.sender == battleContract, "Not battle contract");
+        inBattle[player] = value;
+    }
+
     function pullCryptomon(uint8 speciesId) internal {
         require(speciesId != 0 && speciesId <= nextSpeciesId, "No such species");
         uint256 id = ownedCryptomons[msg.sender][speciesId];
@@ -178,6 +197,7 @@ contract CryptomonContract {
     }
 
     function spin() external {
+        require(!inBattle[msg.sender], "Player in battle");
         require(reel.length > 0, "Invalid reel");
 
         Player storage player = players[msg.sender];
@@ -196,7 +216,12 @@ contract CryptomonContract {
     function claimCoins() external {
         Player storage player = players[msg.sender];
         require(player.lastClaimedCoinsVersion < currentVersion, "Coins already claimed");
-        player.coins += COINS_PER_VERSION;
+        if (player.lastClaimedCoinsVersion == 0) {
+            player.coins += COINS_PER_VERSION * 3;
+        } else {
+            player.coins += COINS_PER_VERSION;
+        }
+        player.fruits += COINS_PER_VERSION - 1;
         player.lastClaimedCoinsVersion = currentVersion;
     }
 
@@ -236,6 +261,7 @@ contract CryptomonContract {
         uint256 newLvl = getLevel(mon.exp);
         if (newLvl > prevLvl) {
             players[mon.owner].coins += LVL_UP_REWARD * (newLvl - prevLvl);
+            players[mon.owner].fruits += LVL_UP_REWARD * (newLvl - prevLvl);
             if (
                 cryptomonId == players[mon.owner].activeTeam[0] || cryptomonId == players[mon.owner].activeTeam[1]
                     || cryptomonId == players[mon.owner].activeTeam[2]
@@ -259,6 +285,7 @@ contract CryptomonContract {
             newTeam[0] != newTeam[1] && newTeam[0] != newTeam[2] && newTeam[1] != newTeam[2],
             "Cryptomons must be unique"
         );
+        require(!inBattle[msg.sender], "Player in battle");
 
         player.activeTeam = newTeam;
         sortTeam(msg.sender);
@@ -268,6 +295,7 @@ contract CryptomonContract {
         require(msg.sender == cryptomons[cryptomonId].owner, "Not your cryptomon");
         require(cryptomons[cryptomonId].evolutionEndsAt != 0, "Not evolving");
         require(block.timestamp >= cryptomons[cryptomonId].evolutionEndsAt, "Evolution not finished");
+        require(!inBattle[msg.sender], "Player in battle");
         cryptomons[cryptomonId].evolutionStage = 2;
         cryptomons[cryptomonId].evolutionEndsAt = 0;
         emit EvolutionCompleted(cryptomonId);
