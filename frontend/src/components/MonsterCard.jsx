@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { speciesVisuals } from '../data/speciesVisuals';
 import { getCryptomonStats } from '../utils/cryptomonStats';
 import EvolutionStatus from './EvolutionStatus';
+import { isCryptomonDead } from '../utils/cryptomonStatus';
 
 import fireIcon from '../assets/fire.svg';
 import waterIcon from '../assets/water.svg';
@@ -42,6 +43,8 @@ export default function MonsterCard({
 
     const stats = getCryptomonStats(cryptomon, species);
 
+    const isDead = isCryptomonDead(cryptomon);
+
     const visuals = speciesVisuals[
         Number(cryptomon.speciesId)
     ];
@@ -55,7 +58,7 @@ export default function MonsterCard({
         : visuals?.sprites?.base;
 
     const handleCompleteEvolution = async () => {
-        if (!onCompleteEvolution || isCompleting) return;
+        if (isDead || disabled || !onCompleteEvolution || isCompleting) return;
 
         setIsCompleting(true);
         setError('');
@@ -73,8 +76,7 @@ export default function MonsterCard({
         }
     };
 
-    return (
-        <div className="monster-card">
+    return (<div className={`monster-card ${isDead ? 'dead' : ''}`}>
 
             <div className="monster-card-header">
                 <div className="monster-card-title">
@@ -126,23 +128,23 @@ export default function MonsterCard({
                 </div>
             </div>
 
-            {cryptomon.isDead && (
-                <span className="monster-dead">
-                    Криптомон погиб
-                </span>
+            {isDead ? (
+                <div className="monster-dead">
+                    Погиб
+                </div>
+            ) : (
+                <EvolutionStatus
+                    cryptomon={cryptomon}
+                    level={stats.level}
+                    blockchainTime={blockchainTime}
+                    disabled={disabled || isCompleting}
+                    onCompleteEvolution={
+                        onCompleteEvolution
+                            ? handleCompleteEvolution
+                            : undefined
+                    }
+                />
             )}
-
-            <EvolutionStatus
-                cryptomon={cryptomon}
-                level={stats.level}
-                blockchainTime={blockchainTime}
-                disabled={disabled || isCompleting}
-                onCompleteEvolution={
-                    onCompleteEvolution
-                        ? handleCompleteEvolution
-                        : undefined
-                }
-            />
 
             {error && (
                 <p className="monster-card-error">

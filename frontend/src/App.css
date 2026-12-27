@@ -1106,3 +1106,41 @@
     object-fit: contain;
     flex-shrink: 0;
 }
+
+/* ==================== Cryptomon Status ==================== */
+
+.monster-card.dead,
+.team-slot.dead {
+    background: #24232b;
+    border-color: #65444c;
+    box-shadow: none;
+}
+
+.monster-card.dead .monster-image img,
+.monster-card.dead .monster-element-icon,
+.team-slot.dead img {
+    filter: grayscale(100%);
+    opacity: 0.5;
+}
+
+.monster-card.dead .monster-stats,
+.monster-card.dead .monster-exp {
+    opacity: 0.6;
+}
+
+.monster-dead,
+.team-monster-dead {
+    color: #ff7474;
+    font-weight: 600;
+    text-align: center;
+}
+
+.team-slot.evolving {
+    border-color: #c2a1ff;
+}
+
+.team-monster-evolving {
+    color: #c2a1ff;
+    font-weight: 600;
+    text-align: center;
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import TeamSlot from './TeamSlot';
 import MonsterSelection from './MonsterSelection';
+import { isCryptomonReady } from '../utils/cryptomonStatus';
 
 export default function Team({
     monsters = [],
@@ -28,6 +29,16 @@ export default function Team({
     const isTeamUnique =
         new Set(team.map(String)).size === 3;
 
+    const isTeamReady = isTeamFull &&
+        isTeamUnique &&
+        team.every(id => {
+            const monster = monsters.find(
+                item => String(item.id) === String(id)
+            );
+
+            return isCryptomonReady(monster?.cryptomon);
+        });
+
     const hasChanges = activeTeam !== null &&
         team.some(
             (id, index) =>
@@ -36,14 +47,22 @@ export default function Team({
 
     const canSave =
         isReady &&
-        isTeamFull &&
-        isTeamUnique &&
+        isTeamReady &&
         hasChanges &&
         !isSaving &&
         typeof onSaveTeam === 'function';
 
     const handleSelectMonster = (monsterId) => {
         if (selectedSlot === null) return;
+
+        const monster = monsters.find(
+            item => String(item.id) === String(monsterId)
+        );
+
+        if (!isCryptomonReady(monster?.cryptomon)) {
+            setError('Этот криптомон недоступен для команды');
+            return;
+        }
 
         const newTeam = [...team];
         newTeam[selectedSlot] = monsterId;
@@ -107,6 +126,15 @@ export default function Team({
                     : 'Сохранить команду'}
             </button>
 
+            {isReady && isTeamFull && !isTeamReady && (
+                <p className="team-error">
+                    Команда не готова к бою.
+                    Замените погибших криптомонов или
+                    завершите эволюцию.
+                </p>
+            )}
+
+
             {!isContractReady && (
                 <p className="team-status">
                     Игровой контракт пока недоступен
@@ -127,7 +155,9 @@ export default function Team({
 
             {selectedSlot !== null && (
                 <MonsterSelection
-                    monsters={monsters}
+                    monsters={monsters.filter(
+                        monster => isCryptomonReady(monster.cryptomon)
+                    )}
                     selectedIds={team.filter(
                         (_, index) => index !== selectedSlot
                     )}

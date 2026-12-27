@@ -1,5 +1,9 @@
 import { speciesVisuals } from '../data/speciesVisuals';
 import { getLevel } from '../utils/cryptomonStats';
+import {
+    isCryptomonDead,
+    isCryptomonEvolving
+} from '../utils/cryptomonStatus';
 
 export default function TeamSlot({
     monster,
@@ -8,6 +12,8 @@ export default function TeamSlot({
 }) {
     const cryptomon = monster?.cryptomon;
     const species = monster?.species;
+    const isDead = isCryptomonDead(cryptomon);
+    const isEvolving = isCryptomonEvolving(cryptomon);
 
     const visuals = cryptomon
         ? speciesVisuals[Number(cryptomon.speciesId)]
@@ -30,7 +36,9 @@ export default function TeamSlot({
     return (
         <div className="team-member">
 
-            <div className="team-slot">
+            <div className={`team-slot ${
+                isDead ? 'dead' : isEvolving ? 'evolving' : ''
+            }`}>
 
                 {monster ? (
                     <>
@@ -43,6 +51,16 @@ export default function TeamSlot({
                         <span>
                             Lv. {level.toString()}
                         </span>
+
+                        {isDead ? (
+                            <span className="team-monster-dead">
+                                Погиб
+                            </span>
+                        ) : isEvolving ? (
+                            <span className="team-monster-evolving">
+                                Эволюционирует
+                            </span>
+                        ) : null}
                     </>
                 ) : (
                     <div className="team-slot-empty">
