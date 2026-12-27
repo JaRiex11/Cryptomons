@@ -7,6 +7,7 @@ export default function CryptoPon({
     canClaimCoins = false,
     isLoading = false,
     isContractReady = false,
+    contractError = '',
     onClaimCoins,
     onSpin,
 }) {
@@ -143,15 +144,15 @@ export default function CryptoPon({
                 </p>
             )}
 
-            {error && (
+            {(error || contractError) && (
                 <p className="cryptopon-error">
-                    {error}
+                    {error || contractError}
                 </p>
             )}
 
             {reward && (
                 <div className="cryptopon-reward">
-                    <h2>Криптомон получен!</h2>
+                    <h2>{reward.isDuplicate ? 'Криптомон получил опыт!' : 'Криптомон получен!'}</h2>
 
                     {reward.sprite && (
                         <img
@@ -161,6 +162,7 @@ export default function CryptoPon({
                     )}
 
                     <h3>{reward.name}</h3>
+                    {reward.isDuplicate && (<p>+50 опыта</p>)}
 
                     <button
                         className="replace-team"
